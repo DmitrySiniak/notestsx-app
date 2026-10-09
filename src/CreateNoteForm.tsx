@@ -1,85 +1,114 @@
-import { useState } from "react";
-import type { Note } from "./types";
-import styles from "./CreateNoteForm.module.css";
+import { useState } from "react"
+import type { Note } from "./types"
+import { useForm, type SubmitHandler } from "react-hook-form"
+import styles from "./CreateNoteForm.module.css"
 
 interface Props {
-  onSubmit: (note: Note) => void;
+  onSubmit: (note: Omit<Note, "id">) => void
+}
+
+type CreateNoteFormValues = {
+  title: string
+  content: string
+  hidden: boolean
+  tags: string
 }
 
 export default function CreateNoteForm({ onSubmit }: Props) {
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [isHidden, setHidden] = useState(false);
-  const [tags, setTags] = useState("");
-  const [errorTitle, setTitleError] = useState("");
-  const [tagsError, setTagsError] = useState("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isValid },
+  } = useForm<CreateNoteFormValues>({
+    mode: "onBlur",
+  })
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  //const [title, setTitle] = useState("")
+  //const [content, setContent] = useState("")
+  //const [isHidden, setHidden] = useState(false)
+  //const [tags, setTags] = useState("")
+  //const [errorTitle, setTitleError] = useState("")
+  //const [tagsError, setTagsError] = useState("")
 
-    let hasError = false;
+  // function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  //   e.preventDefault()
 
-    if (!title.trim()) {
-      setTitleError("Title is required");
-      hasError = true;
-    }
+  //   let hasError = false
 
-    const currentTags = tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => !!tag);
+  //   // if (!title.trim()) {
+  //   //   setTitleError("Title is required")
+  //   //   hasError = true
+  //   // }
 
-    if (currentTags.length > 5) {
-      setTagsError("You can only add up to 5 tags");
-      hasError = true;
-    }
+  //   const currentTags = tags
+  //     .split(",")
+  //     .map((tag) => tag.trim())
+  //     .filter((tag) => !!tag)
 
-    if (hasError) return;
+  //   if (currentTags.length > 5) {
+  //     setTagsError("You can only add up to 5 tags")
+  //     hasError = true
+  //   }
 
-    const note: Note = {
-      id: Date.now().toString(),
-      title: title.trim(),
-      content: content,
+  //   if (hasError) return
+
+  //   const note: Note = {
+  //     id: Date.now().toString(),
+  //     title: title.trim(),
+  //     content: content,
+  //     createdAt: new Date(),
+  //     hidden: isHidden,
+  //     tags: currentTags,
+  //   }
+
+  //   onSubmit(note)
+
+  //   setTitle("")
+  //   setContent("")
+  //   setHidden(false)
+  //   setTitleError("")
+  //   setTags("")
+  //   setTagsError("")
+  // }
+
+  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
+    onSubmit({
+      title: data.title.trim(),
+      content: data.content.trim(),
       createdAt: new Date(),
-      hidden: isHidden,
-      tags: currentTags,
-    };
-
-    onSubmit(note);
-
-    setTitle("");
-    setContent("");
-    setHidden(false);
-    setTitleError("");
-    setTags("");
-    setTagsError("");
+      hidden: data.hidden,
+      tags: data.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => !!tag),
+    })
+    reset()
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
       <div className={styles.field}>
         <input
           className={styles.input}
           type="text"
           placeholder="Add title"
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            if (e.target.value.trim()) {
-              setTitleError("");
-            }
-          }}
+          {...register("title", {
+            validate: (value) => {
+              return value.trim().length > 0 ? true : "Title is required"
+            },
+          })}
         />
 
-        {errorTitle && <p className={styles.error}>{errorTitle}</p>}
+        {errors.title && <p className={styles.error}>{errors.title.message}</p>}
       </div>
 
-      <input
+      <textarea
         className={styles.input}
-        type="text"
         placeholder="Add content"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
+        {...register("content")}
+        // value={content}
+        // onChange={(e) => setContent(e.target.value)}
       />
 
       <div className={styles.field}>
@@ -87,29 +116,39 @@ export default function CreateNoteForm({ onSubmit }: Props) {
           className={styles.input}
           type="text"
           placeholder="Add tags"
-          value={tags}
-          onChange={(e) => {
-            setTags(e.target.value);
-            setTagsError("");
-          }}
+          {...register("tags", {
+            validate: (value) => {
+              const tags = value
+                .split(",")
+                .map((tag) => tag.trim())
+                .filter((tag) => !!tag)
+              return tags.length > 5 ? "You can only add up to 5 tags" : true
+            },
+          })}
+          // value={tags}
+          // onChange={(e) => {
+          //   setTags(e.target.value)
+          //   setTagsError("")
+          // }}
         />
 
-        {tagsError && <p className={styles.error}>{tagsError}</p>}
+        {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
       </div>
 
       <label className={styles.checkboxLabel}>
         <input
           className={styles.checkbox}
           type="checkbox"
-          checked={isHidden}
-          onChange={(e) => setHidden(e.target.checked)}
+          {...register("hidden")}
+          // checked={isHidden}
+          // onChange={(e) => setHidden(e.target.checked)}
         />
         Hidden
       </label>
 
-      <button className={styles.button} type="submit">
+      <button className={styles.button} type="submit" disabled={!isValid}>
         Add note
       </button>
     </form>
-  );
+  )
 }

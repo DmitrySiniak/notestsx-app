@@ -1,9 +1,9 @@
-import type { Note } from "./types";
-import styles from "./NoteCard.module.css";
+import type { Note } from "./types"
+import styles from "./NoteCard.module.css"
 
 interface Props {
-  note: Note;
-  onDelete: (id: string) => void;
+  note: Note
+  onDelete: (id: string) => void
 }
 
 export default function NoteCard({ note, onDelete }: Props) {
@@ -19,5 +19,5 @@ export default function NoteCard({ note, onDelete }: Props) {
         Delete
       </button>
     </div>
-  );
+  )
 }

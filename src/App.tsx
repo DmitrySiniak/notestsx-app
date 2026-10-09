@@ -1,18 +1,18 @@
-import { useEffect, useState } from "react";
-import type { Note, NoteDTO } from "./types";
-import CreateNoteForm from "./CreateNoteForm";
-import NoteList from "./NoteList";
-import { mapNoteFromDTO } from "./utils";
-import styles from "./App.module.css";
+import { useEffect, useState } from "react"
+import type { Note, NoteDTO } from "./types"
+import CreateNoteForm from "./CreateNoteForm"
+import NoteList from "./NoteList"
+import { mapNoteFromDTO } from "./utils"
+import styles from "./App.module.css"
 
 export default function App() {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState<Note[]>([])
 
   useEffect(() => {
     fetch("http://localhost:3000/notes")
       .then((res) => res.json())
-      .then((data: NoteDTO[]) => setNotes(data.map(mapNoteFromDTO)));
-  }, []);
+      .then((data: NoteDTO[]) => setNotes(data.map(mapNoteFromDTO)))
+  }, [])
 
   function handleSubmit(note: Note) {
     fetch("http://localhost:3000/notes", {
@@ -23,16 +23,16 @@ export default function App() {
       body: JSON.stringify(note),
     })
       .then((res) => res.json())
-      .then((note: NoteDTO) => setNotes([...notes, mapNoteFromDTO(note)]));
+      .then((note: NoteDTO) => setNotes([...notes, mapNoteFromDTO(note)]))
   }
 
   function handleDelete(id: string) {
     fetch(`http://localhost:3000/notes/${id}`, {
       method: "DELETE",
     }).then(() => {
-      const filteredNotes = notes.filter((note) => note.id !== id);
-      setNotes(filteredNotes);
-    });
+      const filteredNotes = notes.filter((note) => note.id !== id)
+      setNotes(filteredNotes)
+    })
   }
 
   return (
@@ -41,5 +41,5 @@ export default function App() {
       <CreateNoteForm onSubmit={handleSubmit} />
       <NoteList notes={notes} onDelete={handleDelete} />
     </div>
-  );
+  )
 }
