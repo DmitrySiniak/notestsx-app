@@ -60,8 +60,14 @@ export default function App() {
     fetch(`http://localhost:3000/notes/${id}`, {
       method: "DELETE",
     }).then(() => {
-      const filteredNotes = notes.filter((note) => note.id !== id)
-      setNotes(filteredNotes)
+      const remainingNotes = notes.filter((note) => note.id !== id)
+      setNotes(remainingNotes)
+
+      setSelectedTags((prev) =>
+        prev.filter((tag) =>
+          remainingNotes.some((note) => note.tags.includes(tag)),
+        ),
+      )
     })
   }
 
@@ -88,7 +94,7 @@ export default function App() {
       {filteredNotes.length > 0 ? (
         <NoteList notes={filteredNotes} onDelete={handleDelete} />
       ) : (
-        <h1>Заметок с такими тегами нет.</h1>
+        <h1>Заметок не найдено.</h1>
       )}
     </div>
   )

@@ -88,7 +88,7 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         Hidden
       </label>
 
-      <button className={styles.button} type="submit" disabled={!isValid}>
+      <button className={styles.button} type="submit">
         Add note
       </button>
     </form>
