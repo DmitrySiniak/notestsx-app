@@ -1,0 +1,104 @@
+.filtersContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #2d3440;
+  border: 1px solid #4b5563;
+  border-radius: 8px;
+  margin-bottom: 30px;
+}
+
+.filtersRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.select {
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  background: #252b35;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.select:focus {
+  outline: 1px solid #22d3ee;
+}
+
+.tagsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #4b5563;
+  padding-top: 12px;
+}
+
+.tagsSectionTitle {
+  margin: 0;
+  font-size: 14px;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tagsList {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.tagLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #252b35;
+  border: 1px solid #4b5563;
+  border-radius: 20px;
+  color: #d1d5db;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.tagLabel:hover {
+  border-color: #22d3ee;
+  color: #f8fafc;
+}
+
+.tagLabelActive {
+  background: rgba(34, 211, 238, 0.1);
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+.clearButton {
+  padding: 6px 12px;
+  border: 1px solid #f87171;
+  border-radius: 20px;
+  background: transparent;
+  color: #f87171;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clearButton:hover {
+  background: #f87171;
+  color: #17212b;
+}
+
+.noNotesMessage {
+  text-align: center;
+  color: #9ca3af;
+  margin-top: 40px;
+  font-size: 24px;
+}

@@ -1,103 +1,22 @@
 {
   "notes": [
     {
-      "id": "yv0J26nBXVQ",
-      "title": "content1",
-      "content": "js",
-      "createdAt": "2026-09-26T15:41:12.905Z",
-      "hidden": true,
-      "tags": [
-        "js html css"
-      ]
-    },
-    {
-      "id": "SmcJ3UPR2Hw",
-      "title": "content2",
-      "content": "learn",
-      "createdAt": "2026-09-26T15:41:44.866Z",
-      "hidden": false,
-      "tags": [
-        "java",
-        "c++"
-      ]
-    },
-    {
-      "id": "q742mvj9NTs",
-      "title": "dsfjsd",
+      "title": "fjdskfs",
       "content": "",
-      "createdAt": "2026-09-26T15:41:55.596Z",
+      "createdAt": "2026-10-10T01:22:40.905Z",
       "hidden": false,
       "tags": [
-        "java",
-        "c++"
-      ]
+        "inma"
+      ],
+      "id": "M1PRPshHeqI"
     },
     {
-      "id": "HUpda5H88W8",
-      "title": "j,dsfjkdsf",
+      "title": "ВЫАЫВА",
       "content": "",
-      "createdAt": "2026-09-26T15:42:07.773Z",
+      "createdAt": "2026-10-10T01:24:37.720Z",
       "hidden": false,
-      "tags": [
-        "1",
-        "2",
-        "3",
-        "5",
-        "6"
-      ]
-    },
-    {
-      "id": "CmG9razIclI",
-      "title": "dsfdsfsd",
-      "content": "",
-      "createdAt": "2026-09-26T15:43:35.114Z",
-      "hidden": false,
-      "tags": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ]
-    },
-    {
-      "id": "D7Wm2_lr_DQ",
-      "title": "sdfsfsdf",
-      "content": "",
-      "createdAt": "2026-09-26T15:43:54.868Z",
-      "hidden": false,
-      "tags": [
-        "java",
-        "python"
-      ]
-    },
-    {
-      "id": "AUisVKZtWB8",
-      "title": "sakdksad",
-      "content": "dsjfjsdf",
-      "createdAt": "2026-09-26T15:51:15.875Z",
-      "hidden": false,
-      "tags": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5"
-      ]
-    },
-    {
-      "id": "bSIn-tO9l6Y",
-      "title": "sajdjas",
-      "content": "sdjfds",
-      "createdAt": "2026-09-26T15:53:16.797Z",
-      "hidden": true,
-      "tags": [
-        "1",
-        "2",
-        "4",
-        "5",
-        "6"
-      ]
+      "tags": [],
+      "id": "_d4PmcsyreU"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

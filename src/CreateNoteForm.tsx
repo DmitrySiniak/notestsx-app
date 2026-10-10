@@ -1,4 +1,3 @@
-import { useState } from "react"
 import type { Note } from "./types"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import styles from "./CreateNoteForm.module.css"
@@ -23,54 +22,6 @@ export default function CreateNoteForm({ onSubmit }: Props) {
   } = useForm<CreateNoteFormValues>({
     mode: "onBlur",
   })
-
-  //const [title, setTitle] = useState("")
-  //const [content, setContent] = useState("")
-  //const [isHidden, setHidden] = useState(false)
-  //const [tags, setTags] = useState("")
-  //const [errorTitle, setTitleError] = useState("")
-  //const [tagsError, setTagsError] = useState("")
-
-  // function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-  //   e.preventDefault()
-
-  //   let hasError = false
-
-  //   // if (!title.trim()) {
-  //   //   setTitleError("Title is required")
-  //   //   hasError = true
-  //   // }
-
-  //   const currentTags = tags
-  //     .split(",")
-  //     .map((tag) => tag.trim())
-  //     .filter((tag) => !!tag)
-
-  //   if (currentTags.length > 5) {
-  //     setTagsError("You can only add up to 5 tags")
-  //     hasError = true
-  //   }
-
-  //   if (hasError) return
-
-  //   const note: Note = {
-  //     id: Date.now().toString(),
-  //     title: title.trim(),
-  //     content: content,
-  //     createdAt: new Date(),
-  //     hidden: isHidden,
-  //     tags: currentTags,
-  //   }
-
-  //   onSubmit(note)
-
-  //   setTitle("")
-  //   setContent("")
-  //   setHidden(false)
-  //   setTitleError("")
-  //   setTags("")
-  //   setTagsError("")
-  // }
 
   const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
     onSubmit({
@@ -107,8 +58,6 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         className={styles.input}
         placeholder="Add content"
         {...register("content")}
-        // value={content}
-        // onChange={(e) => setContent(e.target.value)}
       />
 
       <div className={styles.field}>
@@ -125,11 +74,6 @@ export default function CreateNoteForm({ onSubmit }: Props) {
               return tags.length > 5 ? "You can only add up to 5 tags" : true
             },
           })}
-          // value={tags}
-          // onChange={(e) => {
-          //   setTags(e.target.value)
-          //   setTagsError("")
-          // }}
         />
 
         {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
@@ -140,8 +84,6 @@ export default function CreateNoteForm({ onSubmit }: Props) {
           className={styles.checkbox}
           type="checkbox"
           {...register("hidden")}
-          // checked={isHidden}
-          // onChange={(e) => setHidden(e.target.checked)}
         />
         Hidden
       </label>

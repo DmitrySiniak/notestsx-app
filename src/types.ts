@@ -15,3 +15,5 @@ export interface NoteDTO {
   hidden: boolean
   tags: string[]
 }
+
+export type NoteFilters = Record<string, (params: URLSearchParams) => void>
