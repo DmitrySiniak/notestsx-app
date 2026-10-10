@@ -13,7 +13,7 @@ export default function NoteCard({ note, onDelete }: Props) {
       <p className={styles.content}>{note.content}</p>
       <p className={styles.date}>{note.createdAt.toLocaleDateString()}</p>
       <p>{note.hidden ? "Hidden" : "Visible"}</p>
-      <p className={styles.tags}>{note.tags}</p>
+      <p className={styles.tags}>{note.tags.join(", ")}</p>
 
       <button className={styles.deleteButton} onClick={() => onDelete(note.id)}>
         Delete
