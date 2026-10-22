@@ -1,4 +1,4 @@
-import type { Note } from "./types"
+import type { Note } from "../types"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import styles from "./CreateNoteForm.module.css"
 
@@ -88,7 +88,7 @@ export default function CreateNoteForm({ onSubmit }: Props) {
         Hidden
       </label>
 
-      <button className={styles.button} type="submit">
+      <button disabled={!isValid} className={styles.button} type="submit">
         Add note
       </button>
     </form>

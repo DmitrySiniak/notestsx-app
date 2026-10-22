@@ -1,9 +1,9 @@
-import type { Note } from "./types";
-import NoteCard from "./NoteCard";
+import type { Note } from "../types"
+import NoteCard from "./NoteCard"
 
 interface Props {
-  notes: Note[];
-  onDelete: (id: string) => void;
+  notes: Note[]
+  onDelete: (id: string) => void
 }
 
 function NoteList({ notes, onDelete }: Props) {
@@ -13,7 +13,7 @@ function NoteList({ notes, onDelete }: Props) {
         <NoteCard key={note.id} note={note} onDelete={onDelete} />
       ))}
     </>
-  );
+  )
 }
 
-export default NoteList;
+export default NoteList

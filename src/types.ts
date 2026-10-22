@@ -1,5 +1,6 @@
 export interface Note {
   id: string
+  authorId: string
   title: string
   content: string
   createdAt: Date
@@ -9,6 +10,7 @@ export interface Note {
 
 export interface NoteDTO {
   id: string
+  authorId: string
   title: string
   content: string
   createdAt: string
@@ -17,3 +19,14 @@ export interface NoteDTO {
 }
 
 export type NoteFilters = Record<string, (params: URLSearchParams) => void>
+
+export interface User {
+  id: string
+  email: string
+  password: string
+}
+
+export interface AuthContextType {
+  user: User | null
+  setUser: (user: User | null) => void
+}

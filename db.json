@@ -1,32 +1,38 @@
 {
+  "users": [
+    {
+      "id": "1",
+      "email": "admin@mail.com",
+      "password": "admin"
+    }
+  ],
   "notes": [
     {
-      "title": "длыфовыф",
+      "authorId": "1",
+      "title": "dsnfjds",
       "content": "",
-      "createdAt": "2026-10-10T08:16:42.264Z",
+      "createdAt": "2026-10-21T17:39:57.254Z",
       "hidden": false,
       "tags": [],
-      "id": "NVw2ZI_Zbq0"
+      "id": 1
     },
     {
-      "title": "кцкцвфыв",
+      "authorId": "2",
+      "title": "sdfsdf",
       "content": "",
-      "createdAt": "2026-10-10T08:17:32.035Z",
+      "createdAt": "2026-10-21T17:40:15.740Z",
       "hidden": false,
-      "tags": [
-        "ё"
-      ],
-      "id": "LLm4irvT1gY"
+      "tags": [],
+      "id": 2
     },
     {
-      "title": "фывыйу",
+      "authorId": "2",
+      "title": "dsfdsfs",
       "content": "",
-      "createdAt": "2026-10-10T08:17:44.542Z",
-      "hidden": true,
-      "tags": [
-        "1"
-      ],
-      "id": "QAR08HQI6qc"
+      "createdAt": "2026-10-21T17:40:21.129Z",
+      "hidden": false,
+      "tags": [],
+      "id": 3
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

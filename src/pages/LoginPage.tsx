@@ -1,0 +1,53 @@
+import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router"
+
+type loginFormValues = {
+  email: string
+  password: string
+}
+//добавить валидацию на форму логина
+export default function LoginPage() {
+  const navigate = useNavigate()
+
+  const {
+    register,
+    handleSubmit,
+    formState: { isValid },
+  } = useForm<loginFormValues>({
+    mode: "onBlur",
+  })
+
+  const handleLogin = (data: loginFormValues) => {
+    const params = new URLSearchParams()
+    params.set("email", data.email)
+    params.set("password", data.password)
+    fetch(`http://localhost:3000/users?${params.toString()}`)
+      .then((res) => res.json())
+      .then(([user]) => {
+        if (user) {
+          navigate("/notes")
+        }
+      })
+  }
+
+  return (
+    <div>
+      <div>Login Page</div>
+      <form onSubmit={handleSubmit(handleLogin)}>
+        <input
+          type="text"
+          placeholder="Email"
+          {...register("email", { required: true })}
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          {...register("password", { required: true })}
+        />
+        <button type="submit" disabled={!isValid}>
+          Login
+        </button>
+      </form>
+    </div>
+  )
+}
