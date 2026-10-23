@@ -9,17 +9,12 @@ import CreateNotePage from "./pages/CreateNotePage"
 import NoteViewPage from "./pages/NoteViewPage"
 import EditNotePage from "./pages/EditPage"
 import NotFoundPage from "./pages/NotFoundPage"
+import HomePage from "./pages/HomePage"
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: (
-      <div>
-        <div>Home Page</div>
-        <Link to="/login">Login</Link>
-        <Link to="/register">Register</Link>
-      </div>
-    ),
+    element: <HomePage />,
   },
 
   {
