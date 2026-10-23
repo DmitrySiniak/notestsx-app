@@ -1,8 +1,8 @@
 import { useAuthContext } from "../hooks/useAuthContext"
-import { Link, Navigate, Outlet } from "react-router"
+import { Navigate, Outlet } from "react-router"
 
 export default function Layout() {
-  const { user, setUser } = useAuthContext()
+  const { user } = useAuthContext()
 
   if (!user) {
     return <Navigate to="/login" />
@@ -10,14 +10,6 @@ export default function Layout() {
 
   return (
     <div>
-      <header>
-        <div>
-          <Link to="/">Notes</Link>
-        </div>
-        <div>
-          <button onClick={() => setUser(null)}>Logout</button>
-        </div>
-      </header>
       <Outlet />
     </div>
   )

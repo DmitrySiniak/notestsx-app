@@ -2,35 +2,29 @@ import React, { useEffect, useState } from "react"
 import styles from "./NoteFilterForm.module.css"
 
 interface Props {
-  allTags: string[]
-
+  uniqueTags: string[]
   onFilterChange: (
     filter: string,
     fn: (params: URLSearchParams) => void,
   ) => void
 }
-
-export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
+export default function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
   const [search, setSearch] = useState("")
   const [showHidden, setShowHidden] = useState(true)
   const [sortType, setSortType] = useState("newest")
   const [selectedTags, setSelectedTags] = useState<string[]>([])
 
-  const uniqueTags = [...new Set(allTags)]
-
   useEffect(() => {
     const updatedTags = selectedTags.filter((tag) => uniqueTags.includes(tag))
-
     if (updatedTags.length !== selectedTags.length) {
       setSelectedTags(updatedTags)
-
       onFilterChange("tags", (params) => {
         updatedTags.forEach((tag) => {
           params.append("tags_like", tag)
         })
       })
     }
-  }, [allTags])
+  }, [uniqueTags])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value)
@@ -41,7 +35,6 @@ export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
       }
     })
   }
-
   const handleShowHiddenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setShowHidden(e.target.checked)
     onFilterChange("showHidden", (params) => {
@@ -50,7 +43,6 @@ export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
       }
     })
   }
-
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value
     setSortType(value)
@@ -60,25 +52,20 @@ export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
       params.set("_order", sortValue)
     })
   }
-
   const handleTagsSort = (tag: string) => {
     let newTags: string[]
-
     if (selectedTags.includes(tag)) {
       newTags = selectedTags.filter((selectedTag) => selectedTag !== tag)
     } else {
       newTags = [...selectedTags, tag]
     }
-
     setSelectedTags(newTags)
-
     onFilterChange("tags", (params) => {
       newTags.forEach((selectedTag) => {
         params.append("tags_like", selectedTag)
       })
     })
   }
-
   return (
     <div className={styles.filtersContainer}>
       <div className={styles.filtersRow}>
@@ -89,7 +76,6 @@ export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
           value={search}
           onChange={handleSearchChange}
         />
-
         <select
           className={styles.select}
           value={sortType}
@@ -98,7 +84,6 @@ export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>
         </select>
-
         <label className={styles.checkboxLabel}>
           <input
             type="checkbox"
@@ -108,14 +93,11 @@ export default function NoteFilterForm({ allTags, onFilterChange }: Props) {
           />
           Show hidden
         </label>
-
         {uniqueTags.map((tag) => (
           <button
             key={tag}
             type="button"
-            className={`${styles.tagButton} ${
-              selectedTags.includes(tag) ? styles.tagButtonActive : ""
-            }`}
+            className={`${styles.tagButton} ${selectedTags.includes(tag) ? styles.tagButtonActive : ""}`}
             onClick={() => handleTagsSort(tag)}
           >
             {tag}
