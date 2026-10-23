@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import type { Note, NoteDTO, NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
 import { mapNoteFromDTO } from "../utils"
-import styles from "./NotesPage.module.css"
+//import styles from "./NotesPage.module.css"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
 import { Link } from "react-router"
@@ -62,20 +62,28 @@ export default function NotesPage() {
       })
       .then(fetchAllTags)
   }
+
   return (
-    <div className={styles.app}>
-      <h1 className={styles.title}>Notes</h1>
-      <Link to="/">Notes</Link>
-      <button onClick={() => setUser(null)}>Logout</button>
-      <Link to="/notes/new">Новая заметка</Link>
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">Мои заметки</h1>
+        <Link
+          to="/notes/new"
+          className="bg-violet-600 text-white rounded-lg px-4 py-2 text-sm hover:bg-violet-700"
+        >
+          Создать заметку
+        </Link>
+      </div>
+
       <NoteFilterForm
         uniqueTags={uniqueTags}
         onFilterChange={handleFilterChange}
       />
+
       {notes.length > 0 ? (
         <NoteList notes={notes} onDelete={handleDelete} />
       ) : (
-        <h1 className={styles.emptyMessage}>Заметок не найдено</h1>
+        <p className="text-center text-gray-500 mt-10">Заметок не найдено</p>
       )}
     </div>
   )

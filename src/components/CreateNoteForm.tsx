@@ -1,6 +1,6 @@
 import type { Note } from "../types"
 import { useForm, type SubmitHandler } from "react-hook-form"
-import styles from "./CreateNoteForm.module.css"
+import { useNavigate } from "react-router"
 import { useAuthContext } from "../hooks/useAuthContext"
 
 interface Props {
@@ -17,6 +17,8 @@ type CreateNoteFormValues = {
 
 export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
   const { user } = useAuthContext()
+  const navigate = useNavigate()
+
   const {
     register,
     handleSubmit,
@@ -48,33 +50,35 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
-      <div className={styles.field}>
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+      <div>
         <input
-          className={styles.input}
           type="text"
           placeholder="Add title"
+          className="w-full border rounded-lg p-2 bg-white"
           {...register("title", {
             validate: (value) => {
               return value.trim().length > 0 ? true : "Title is required"
             },
           })}
         />
-
-        {errors.title && <p className={styles.error}>{errors.title.message}</p>}
+        {errors.title && (
+          <p className="text-sm text-red-500">{errors.title.message}</p>
+        )}
       </div>
 
       <textarea
-        className={styles.input}
+        rows={6}
         placeholder="Add content"
+        className="w-full border rounded-lg p-2 bg-white"
         {...register("content")}
       />
 
-      <div className={styles.field}>
+      <div>
         <input
-          className={styles.input}
           type="text"
           placeholder="Add tags"
+          className="w-full border rounded-lg p-2 bg-white"
           {...register("tags", {
             validate: (value) => {
               const tags = value
@@ -85,22 +89,32 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
             },
           })}
         />
-
-        {errors.tags && <p className={styles.error}>{errors.tags.message}</p>}
+        {errors.tags && (
+          <p className="text-sm text-red-500">{errors.tags.message}</p>
+        )}
       </div>
 
-      <label className={styles.checkboxLabel}>
-        <input
-          className={styles.checkbox}
-          type="checkbox"
-          {...register("hidden")}
-        />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" {...register("hidden")} />
         Hidden
       </label>
 
-      <button disabled={!isValid} className={styles.button} type="submit">
-        Add note
-      </button>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => navigate("/notes")}
+          className="flex-1 bg-white border rounded-lg py-2 hover:bg-gray-100"
+        >
+          Отмена
+        </button>
+        <button
+          type="submit"
+          disabled={!isValid}
+          className="flex-1 bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
+        >
+          Сохранить
+        </button>
+      </div>
     </form>
   )
 }

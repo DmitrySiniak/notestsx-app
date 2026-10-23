@@ -17,7 +17,7 @@ export default function CreateNotePage() {
 
   return (
     <div>
-      <div>Create Page</div>
+      <h1 className="text-2xl font-bold mb-6">Создать заметку</h1>
       <CreateNoteForm onSubmit={handleSubmit} />
     </div>
   )

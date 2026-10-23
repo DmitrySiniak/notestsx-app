@@ -20,7 +20,7 @@ export default function EditNotePage() {
 
   return (
     <div>
-      <div>Edit Page</div>
+      <h1 className="text-2xl font-bold mb-6">Редактировать заметку</h1>
       <CreateNoteForm onSubmit={handleSubmit} editingNote={note} />
     </div>
   )

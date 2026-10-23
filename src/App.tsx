@@ -1,4 +1,4 @@
-import { createBrowserRouter, Link } from "react-router"
+import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import LoginPage from "./pages/LoginPage"
 import RegisterPage from "./pages/RegisterPage"
