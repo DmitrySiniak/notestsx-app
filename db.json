@@ -1,9 +1,24 @@
 {
   "users": [
     {
-      "id": "1",
       "email": "admin@mail.com",
-      "password": "admin"
+      "password": "adminsjdf",
+      "id": "dpBj59v"
+    },
+    {
+      "email": "dima@mail.com",
+      "password": "5555555",
+      "id": "GJEbObq"
+    },
+    {
+      "email": "dimaa@mail.com",
+      "password": "5555555",
+      "id": "EeO3zRt"
+    },
+    {
+      "email": "dimon@mail.com",
+      "password": "5555555",
+      "id": "b4GYk1B"
     }
   ],
   "notes": [
@@ -33,6 +48,24 @@
       "hidden": false,
       "tags": [],
       "id": 3
+    },
+    {
+      "authorId": "GJEbObq",
+      "title": "dimas",
+      "content": "",
+      "createdAt": "2026-10-22T22:46:38.607Z",
+      "hidden": false,
+      "tags": [],
+      "id": 4
+    },
+    {
+      "authorId": "b4GYk1B",
+      "title": "dimon",
+      "content": "",
+      "createdAt": "2026-10-22T22:47:02.545Z",
+      "hidden": false,
+      "tags": [],
+      "id": 5
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

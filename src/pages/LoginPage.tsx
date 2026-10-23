@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form"
 import { useNavigate } from "react-router"
+import { useAuthContext } from "../hooks/useAuthContext"
 
 type loginFormValues = {
   email: string
@@ -8,6 +9,7 @@ type loginFormValues = {
 //добавить валидацию на форму логина
 export default function LoginPage() {
   const navigate = useNavigate()
+  const { setUser } = useAuthContext()
 
   const {
     register,
@@ -25,6 +27,7 @@ export default function LoginPage() {
       .then((res) => res.json())
       .then(([user]) => {
         if (user) {
+          setUser(user)
           navigate("/notes")
         }
       })

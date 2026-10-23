@@ -1,6 +1,7 @@
 import { createBrowserRouter, Link } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import LoginPage from "./pages/LoginPage"
+import RegisterPage from "./pages/RegisterPage"
 import NotesPage from "./pages/NotesPage"
 import { AuthProvider } from "./hooks/useAuthContext"
 import Layout from "./pages/Layout"
@@ -12,6 +13,7 @@ const router = createBrowserRouter([
       <div>
         <div>Home Page</div>
         <Link to="/login">Login</Link>
+        <Link to="/register">Register</Link>
       </div>
     ),
   },
@@ -19,6 +21,11 @@ const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+  },
+
+  {
+    path: "/register",
+    element: <RegisterPage />,
   },
 
   {
