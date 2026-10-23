@@ -25,6 +25,7 @@ export default function NoteCard({ note, onDelete }: Props) {
       <p className={styles.date}>{note.createdAt.toLocaleDateString()}</p>
       <p>{note.hidden ? "Hidden" : "Visible"}</p>
       <p className={styles.tags}>{note.tags.join(", ")}</p>
+      <Link to={`/notes/${note.id}/edit`}>Edit</Link>
 
       <button
         className={styles.deleteButton}

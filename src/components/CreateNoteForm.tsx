@@ -5,6 +5,7 @@ import { useAuthContext } from "../hooks/useAuthContext"
 
 interface Props {
   onSubmit: (note: Omit<Note, "id">) => void
+  editingNote?: Note
 }
 
 type CreateNoteFormValues = {
@@ -14,7 +15,7 @@ type CreateNoteFormValues = {
   tags: string
 }
 
-export default function CreateNoteForm({ onSubmit }: Props) {
+export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
   const { user } = useAuthContext()
   const {
     register,
@@ -23,6 +24,12 @@ export default function CreateNoteForm({ onSubmit }: Props) {
     formState: { errors, isValid },
   } = useForm<CreateNoteFormValues>({
     mode: "onBlur",
+    defaultValues: {
+      title: editingNote?.title || "",
+      content: editingNote?.content || "",
+      hidden: editingNote?.hidden || false,
+      tags: editingNote?.tags.join(",") || "",
+    },
   })
 
   const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {

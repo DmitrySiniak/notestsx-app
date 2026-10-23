@@ -7,6 +7,8 @@ import { AuthProvider } from "./hooks/useAuthContext"
 import Layout from "./pages/Layout"
 import CreateNotePage from "./pages/CreateNotePage"
 import NoteViewPage from "./pages/NoteViewPage"
+import EditNotePage from "./pages/EditPage"
+import NotFoundPage from "./pages/NotFoundPage"
 
 const router = createBrowserRouter([
   {
@@ -45,7 +47,15 @@ const router = createBrowserRouter([
         path: "/notes/:id",
         element: <NoteViewPage />,
       },
+      {
+        path: "/notes/:id/edit",
+        element: <EditNotePage />,
+      },
     ],
+  },
+  {
+    path: "*",
+    element: <NotFoundPage />,
   },
 ])
 

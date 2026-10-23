@@ -18,6 +18,8 @@ export default function NoteViewPage() {
     <div>
       <h1>{note.title}</h1>
       <p>{note.content}</p>
+      <p>{note.createdAt.toLocaleDateString()}</p>
+      <p>{note.hidden ? "Hidden" : "Visible"}</p>
       <p>{note.tags.join(", ")}</p>
 
       <button onClick={handleDelete}>Удалить</button>
