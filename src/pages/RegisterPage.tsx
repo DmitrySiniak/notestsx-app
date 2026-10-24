@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const checkEmailExists = (email: string) => {
     const params = new URLSearchParams()
     params.set("email", email)
+
     return fetch(`http://localhost:3000/users?${params.toString()}`)
       .then((res) => res.json())
       .then((users) => {
@@ -65,6 +66,7 @@ export default function RegisterPage() {
               validate: checkEmailExists,
             })}
           />
+
           {errors.email && (
             <p className="text-sm text-red-500">{errors.email.message}</p>
           )}

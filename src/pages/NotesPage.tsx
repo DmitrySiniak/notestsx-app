@@ -2,15 +2,15 @@ import { useEffect, useState } from "react"
 import type { Note, NoteDTO, NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
 import { mapNoteFromDTO } from "../utils"
-//import styles from "./NotesPage.module.css"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
 import { Link } from "react-router"
 
 export default function NotesPage() {
-  const { user, setUser } = useAuthContext()
+  const { user } = useAuthContext()
   const [notes, setNotes] = useState<Note[]>([])
   const [uniqueTags, setUniqueTags] = useState<string[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
@@ -44,14 +44,18 @@ export default function NotesPage() {
   }, [])
 
   useEffect(() => {
+    setIsLoading(true)
+
     const params = new URLSearchParams()
     Object.values(filters).forEach((fn) => fn(params))
     const query = params.toString() ? `?${params.toString()}` : ""
+
     fetch(`http://localhost:3000/notes${query}`)
       .then((res) => res.json())
       .then((data: NoteDTO[]) => {
         setNotes(data.map(mapNoteFromDTO))
       })
+      .finally(() => setIsLoading(false))
   }, [filters])
 
   function handleDelete(id: string) {
@@ -67,6 +71,7 @@ export default function NotesPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Мои заметки</h1>
+
         <Link
           to="/notes/new"
           className="bg-violet-600 text-white rounded-lg px-4 py-2 text-sm hover:bg-violet-700"
@@ -80,7 +85,11 @@ export default function NotesPage() {
         onFilterChange={handleFilterChange}
       />
 
-      {notes.length > 0 ? (
+      {isLoading ? (
+        <div className="flex justify-center mt-10">
+          <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
+        </div>
+      ) : notes.length > 0 ? (
         <NoteList notes={notes} onDelete={handleDelete} />
       ) : (
         <p className="text-center text-gray-500 mt-10">Заметок не найдено</p>

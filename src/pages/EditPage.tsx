@@ -6,7 +6,7 @@ import type { Note } from "../types"
 export default function EditNotePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const note = useNote(id!)
+  const { note, isLoading } = useNote(id!)
 
   function handleSubmit(updated: Omit<Note, "id">) {
     fetch(`http://localhost:3000/notes/${id}`, {
@@ -16,7 +16,15 @@ export default function EditNotePage() {
     }).then(() => navigate(`/notes/${id}`))
   }
 
-  if (!note) return <div>Заметка не найдена</div>
+  if (isLoading) {
+    return (
+      <div className="flex justify-center mt-10">
+        <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
+      </div>
+    )
+  }
+
+  if (!note) return <p className="text-gray-500">Заметка не найдена</p>
 
   return (
     <div>

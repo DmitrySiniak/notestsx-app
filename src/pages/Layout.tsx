@@ -14,6 +14,9 @@ export default function Layout() {
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <span className="text-lg font-bold">Notes</span>
           <div className="flex gap-4 text-sm text-violet-600">
+            <span className="text-xs text-gray-500">
+              Signed as: {user.email}
+            </span>
             <Link to="/notes">На главную</Link>
             <button onClick={() => setUser(null)}>Выйти из профиля</button>
           </div>

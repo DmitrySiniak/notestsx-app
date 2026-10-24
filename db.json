@@ -60,27 +60,12 @@
     },
     {
       "authorId": "GJEbObq",
-      "title": "dsfmdskf",
-      "content": "ogooooooo",
-      "createdAt": "2026-10-23T19:06:05.772Z",
-      "hidden": true,
-      "tags": [
-        "1",
-        "2",
-        "3"
-      ],
-      "id": 6
-    },
-    {
-      "authorId": "GJEbObq",
-      "title": "asdas",
-      "content": "",
-      "createdAt": "2026-10-23T19:21:42.903Z",
+      "title": "ывлдаыв",
+      "content": "выоаылы\nвылаы\nждлывоаы",
+      "createdAt": "2026-10-24T08:10:55.129Z",
       "hidden": false,
-      "tags": [
-        "555"
-      ],
-      "id": 7
+      "tags": [],
+      "id": 6
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
