@@ -75,8 +75,18 @@ export default function RegisterPage() {
             type="password"
             placeholder="Пароль"
             className="w-full border rounded-lg p-2"
-            {...register("password", { required: true })}
+            {...register("password", {
+              required: true,
+              minLength: {
+                value: 8,
+                message: "Пароль должен быть не менее 8 символов",
+              },
+            })}
           />
+
+          {errors.password && (
+            <p className="text-sm text-red-500">{errors.password.message}</p>
+          )}
 
           <button
             type="submit"
