@@ -1,6 +1,13 @@
-import { Link } from "react-router"
+import { Link, Navigate } from "react-router"
+import { useAuthContext } from "../hooks/useAuthContext"
 
 export default function HomePage() {
+  const { user } = useAuthContext()
+
+  if (user) {
+    return <Navigate to="/notes"></Navigate>
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
       <h1 className="text-5xl font-bold">Notes</h1>
