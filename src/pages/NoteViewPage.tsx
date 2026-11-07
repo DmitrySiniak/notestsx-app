@@ -1,10 +1,33 @@
 import { Link, useNavigate, useParams } from "react-router"
-import { useNote } from "../hooks/useNoteContext"
+import { useQuery } from "@tanstack/react-query"
+import { mapNoteFromDTO } from "../utils"
+import { useAuthContext } from "../hooks/useAuthContext"
+import type { Note, NoteDTO } from "../types"
 
 export default function NoteViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { note, isLoading } = useNote(id!)
+  const { user } = useAuthContext()
+
+  const {
+    isLoading,
+    error,
+    data: note,
+  } = useQuery<Note | null>({
+    queryKey: ["note", id],
+    queryFn: ({ signal }) =>
+      fetch(`http://localhost:3000/notes/${id}`, { signal })
+        .then((res) => {
+          if (!res.ok) return null // сервер: такой заметки нет
+          return res.json()
+        })
+        .then((data: NoteDTO | null) => {
+          // чужая заметка или не найдена -> null
+          if (!data || data.authorId !== user!.id) return null
+          return mapNoteFromDTO(data)
+        }),
+    staleTime: 1000 * 60 * 5,
+  })
 
   function handleDelete() {
     fetch(`http://localhost:3000/notes/${id}`, { method: "DELETE" }).then(() =>
@@ -20,10 +43,18 @@ export default function NoteViewPage() {
     )
   }
 
-  if (!note) return <p className="text-5xl font-bold">Заметка не найдена</p>
+  if (error) {
+    return <p className="text-gray-500">Ошибка: {error.message}</p>
+  }
+
+  if (!note) return <p className="text-gray-500">Заметка не найдена</p>
 
   return (
     <div>
+      <Link to="/notes" className="text-sm text-violet-600">
+        ← Назад к заметкам
+      </Link>
+
       <div className="bg-white border rounded-lg p-6 mt-4">
         <h1 className="text-2xl font-bold">{note.title}</h1>
         <p className="text-sm text-gray-500">
