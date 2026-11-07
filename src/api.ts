@@ -3,21 +3,38 @@ import { mapNoteFromDTO } from "./utils"
 
 const API_URL = import.meta.env.VITE_API_URL
 
+interface NotesResponsePaginated {
+  data: NoteDTO[]
+  first: number
+  last: number
+  next: number
+  prev: number | null
+  items: number
+  pages: number
+}
+
 export const fetchNotes = async ({
   signal,
   filters,
+  page,
 }: {
   signal: AbortSignal
   filters: NoteFilters
+  page: number
 }) => {
   const params = new URLSearchParams()
+  params.set("_page", page.toString())
+  params.set("_per_page", "2")
   Object.values(filters).forEach((fn) => fn(params))
   const query = params.toString() ? `?${params.toString()}` : ""
 
-  const data = await get<NoteDTO[]>(`/notes${query}`, {
+  const body = await get<NotesResponsePaginated>(`/notes${query}`, {
     signal,
   })
-  return data.map(mapNoteFromDTO)
+  return {
+    ...body,
+    data: body.data.map(mapNoteFromDTO),
+  }
 }
 
 export const fetchNote = async ({

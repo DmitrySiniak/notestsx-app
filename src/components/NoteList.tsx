@@ -1,19 +1,73 @@
-import type { Note } from "../types"
+import { useEffect } from "react"
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import type { NoteFilters } from "../types"
+import { fetchNotes } from "../api"
 import NoteCard from "./NoteCard"
 
 interface Props {
-  notes: Note[]
+  filters: NoteFilters
   onDelete: (id: string) => void
 }
 
-function NoteList({ notes, onDelete }: Props) {
+export default function NoteList({ filters, onDelete }: Props) {
+  const queryClient = useQueryClient()
+
+  const {
+    isLoading,
+    error,
+    data: notes,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["notes"],
+    queryFn: ({ signal, pageParam }) =>
+      fetchNotes({ signal, filters, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next,
+  })
+
+  useEffect(() => {
+    queryClient.resetQueries({ queryKey: ["notes"] })
+  }, [filters, queryClient])
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center mt-10">
+        <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return <p className="text-gray-500 mt-10">Ошибка: {error.message}</p>
+  }
+
   return (
-    <div className="space-y-4 mt-6">
-      {notes.map((note) => (
-        <NoteCard key={note.id} note={note} onDelete={onDelete} />
-      ))}
-    </div>
+    <>
+      {notes!.pages.some((page) => page.data.length > 0) ? (
+        <div className="space-y-4 mt-6">
+          {notes!.pages.flatMap((page) =>
+            page.data.map((note) => (
+              <NoteCard key={note.id} note={note} onDelete={onDelete} />
+            )),
+          )}
+        </div>
+      ) : (
+        <p className="text-center text-gray-500 mt-10">Заметок не найдено</p>
+      )}
+
+      {hasNextPage && (
+        <div className="flex justify-center mt-6">
+          <button
+            className="bg-violet-600 text-white rounded-lg px-4 py-2 text-sm hover:bg-violet-700 disabled:opacity-50"
+            disabled={isFetchingNextPage}
+            onClick={() => fetchNextPage()}
+          >
+            {isFetchingNextPage ? "Загрузка..." : "Показать ещё"}
+          </button>
+        </div>
+      )}
+    </>
   )
 }
-
-export default NoteList
