@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react"
 import type { Note, NoteDTO, NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
-import { mapNoteFromDTO } from "../utils"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
 import { Link } from "react-router"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { fetchNotes } from "../api"
 
 export default function NotesPage() {
   const { user } = useAuthContext()
-  const [notes, setNotes] = useState<Note[]>([])
+  const queryClient = useQueryClient()
   const [uniqueTags, setUniqueTags] = useState<string[]>([])
-  const [isLoading, setIsLoading] = useState(true)
 
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
@@ -43,26 +43,25 @@ export default function NotesPage() {
     fetchAllTags()
   }, [])
 
+  const {
+    isLoading,
+    error,
+    data: notes,
+    refetch,
+  } = useQuery<Note[]>({
+    queryKey: ["notes"],
+    queryFn: ({ signal }) => fetchNotes({ signal, filters }),
+  })
+
   useEffect(() => {
-    setIsLoading(true)
-
-    const params = new URLSearchParams()
-    Object.values(filters).forEach((fn) => fn(params))
-    const query = params.toString() ? `?${params.toString()}` : ""
-
-    fetch(`http://localhost:3000/notes${query}`)
-      .then((res) => res.json())
-      .then((data: NoteDTO[]) => {
-        setNotes(data.map(mapNoteFromDTO))
-      })
-      .finally(() => setIsLoading(false))
-  }, [filters])
+    refetch()
+  }, [filters, refetch])
 
   function handleDelete(id: string) {
     fetch(`http://localhost:3000/notes/${id}`, { method: "DELETE" })
       .then(() => {
-        const remainingNotes = notes.filter((note) => note.id !== id)
-        setNotes(remainingNotes)
+        const remainingNotes = notes!.filter((note) => note.id !== id)
+        queryClient.setQueryData(["notes"], remainingNotes)
       })
       .then(fetchAllTags)
   }
@@ -89,8 +88,10 @@ export default function NotesPage() {
         <div className="flex justify-center mt-10">
           <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
         </div>
-      ) : notes.length > 0 ? (
-        <NoteList notes={notes} onDelete={handleDelete} />
+      ) : error ? (
+        <p className="text-gray-500 mt-10">{error.message}</p>
+      ) : notes!.length > 0 ? (
+        <NoteList notes={notes!} onDelete={handleDelete} />
       ) : (
         <p className="text-center text-gray-500 mt-10">Заметок не найдено</p>
       )}

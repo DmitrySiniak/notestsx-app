@@ -1,13 +1,11 @@
 import { Link, useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { mapNoteFromDTO } from "../utils"
-import { useAuthContext } from "../hooks/useAuthContext"
-import type { Note, NoteDTO } from "../types"
+import type { Note } from "../types"
+import { fetchNote } from "../api"
 
 export default function NoteViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuthContext()
 
   const {
     isLoading,
@@ -15,18 +13,9 @@ export default function NoteViewPage() {
     data: note,
   } = useQuery<Note | null>({
     queryKey: ["note", id],
-    queryFn: ({ signal }) =>
-      fetch(`http://localhost:3000/notes/${id}`, { signal })
-        .then((res) => {
-          if (!res.ok) return null // сервер: такой заметки нет
-          return res.json()
-        })
-        .then((data: NoteDTO | null) => {
-          // чужая заметка или не найдена -> null
-          if (!data || data.authorId !== user!.id) return null
-          return mapNoteFromDTO(data)
-        }),
+    queryFn: ({ signal }) => fetchNote({ signal, id: id! }),
     staleTime: 1000 * 60 * 5,
+    enabled: !!id,
   })
 
   function handleDelete() {
