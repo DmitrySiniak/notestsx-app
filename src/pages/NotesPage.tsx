@@ -3,13 +3,14 @@ import type { NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
+import { useDeleteNote } from "../hooks/useNoteMutations"
 import { Link } from "react-router"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { deleteNote, fetchTags } from "../api"
+import { useQuery } from "@tanstack/react-query"
+import { fetchTags } from "../api"
 
 export default function NotesPage() {
   const { user } = useAuthContext()
-  const queryClient = useQueryClient()
+  const deleteMutation = useDeleteNote()
 
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
@@ -30,10 +31,7 @@ export default function NotesPage() {
   })
 
   function handleDelete(id: string) {
-    deleteNote(id).then(() => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] })
-      queryClient.invalidateQueries({ queryKey: ["tags"] })
-    })
+    deleteMutation.mutate(id)
   }
 
   return (

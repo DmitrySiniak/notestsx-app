@@ -2,26 +2,28 @@ import { Link, useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { Note } from "../types"
 import { fetchNote } from "../api"
+import { useAuthContext } from "../hooks/useAuthContext"
+import { useDeleteNote } from "../hooks/useNoteMutations"
 
 export default function NoteViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuthContext()
+  const deleteMutation = useDeleteNote()
 
-  const {
-    isLoading,
-    error,
-    data: note,
-  } = useQuery<Note | null>({
+  const { isLoading, error, data } = useQuery<Note | null>({
     queryKey: ["note", id],
     queryFn: ({ signal }) => fetchNote({ signal, id: id! }),
     staleTime: 1000 * 60 * 5,
     enabled: !!id,
   })
 
+  // чужая заметка = как будто её нет
+  const note = data && data.authorId === user!.id ? data : null
+
   function handleDelete() {
-    fetch(`http://localhost:3000/notes/${id}`, { method: "DELETE" }).then(() =>
-      navigate("/notes"),
-    )
+    deleteMutation.mutate(id!)
+    navigate("/notes")
   }
 
   if (isLoading) {
