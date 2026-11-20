@@ -3,17 +3,11 @@ import { mapNoteFromDTO } from "./utils"
 
 const API_URL = import.meta.env.VITE_API_URL
 
-interface NotesResponsePaginated {
-  data: NoteDTO[]
-  first: number
-  last: number
-  next: number | null
-  prev: number | null
-  items: number
-  pages: number
-}
+const NOTES_PER_PAGE = 2 // потом поставь 10
 
 export type NotesPage = Awaited<ReturnType<typeof fetchNotes>>
+
+// ---------- заметки ----------
 
 export function getFilterParams(filters: NoteFilters) {
   const params = new URLSearchParams()
@@ -32,17 +26,21 @@ export const fetchNotes = async ({
 }) => {
   const params = getFilterParams(filters)
   params.set("_page", page.toString())
-  params.set("_per_page", "2")
+  params.set("_limit", NOTES_PER_PAGE.toString())
 
-  const body = await get<NotesResponsePaginated>(
-    `/notes?${params.toString()}`,
-    {
-      signal,
-    },
-  )
+  const response = await fetch(`${API_URL}/notes?${params.toString()}`, {
+    signal,
+  })
+  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
+
+  // сколько заметок всего подходит под фильтры
+  const total = Number(response.headers.get("X-Total-Count"))
+  const notes = (await response.json()) as NoteDTO[]
+
   return {
-    ...body,
-    data: body.data.map(mapNoteFromDTO),
+    data: notes.map(mapNoteFromDTO),
+    // есть ли ещё страница: если показали меньше, чем всего, то да
+    next: page * NOTES_PER_PAGE < total ? page + 1 : null,
   }
 }
 
@@ -83,6 +81,8 @@ export const updateNote = ({
 
 export const deleteNote = (id: string) => send("DELETE", `/notes/${id}`)
 
+// ---------- пользователи ----------
+
 export const login = async ({
   email,
   password,
@@ -109,6 +109,8 @@ export const registerUser = ({
   email: string
   password: string
 }) => send<User>("POST", "/users", { email, password })
+
+// ---------- общие функции ----------
 
 async function get<T>(url: string, { signal }: { signal?: AbortSignal } = {}) {
   const response = await fetch(API_URL + url, { signal })

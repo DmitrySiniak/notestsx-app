@@ -14,7 +14,10 @@ export default function NotesPage() {
 
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
-    sort: (params) => params.set("_sort", "-createdAt"),
+    sort: (params) => {
+      params.set("_sort", "createdAt")
+      params.set("_order", "desc")
+    },
     authorId: (params) => params.set("authorId", user!.id),
   })
 

@@ -71,6 +71,32 @@
       "hidden": false,
       "tags": [],
       "id": 6
+    },
+    {
+      "authorId": "GJEbObq",
+      "title": "dfsf",
+      "content": "21",
+      "createdAt": "2026-11-20T20:35:16.361Z",
+      "hidden": false,
+      "tags": [
+        "1",
+        "2",
+        "3"
+      ],
+      "id": 7
+    },
+    {
+      "authorId": "GJEbObq",
+      "title": "выф",
+      "content": "ыва",
+      "createdAt": "2026-11-20T20:36:26.090Z",
+      "hidden": false,
+      "tags": [
+        "1",
+        "2",
+        "3"
+      ],
+      "id": 8
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
