@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form"
 import { Link, Navigate, useNavigate } from "react-router"
 import { useMutation } from "@tanstack/react-query"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { emailExists, registerUser } from "../api"
 
 type registerFormValues = {
@@ -12,8 +12,7 @@ type registerFormValues = {
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { user, setUser } = useAuthContext()
-
+  const { user, login: saveUser } = useAuthStore()
   const {
     register,
     handleSubmit,
@@ -26,7 +25,7 @@ export default function RegisterPage() {
   const registerMutation = useMutation({
     mutationFn: registerUser,
     onSuccess: (newUser) => {
-      setUser(newUser)
+      saveUser(newUser)
       navigate("/notes")
     },
   })

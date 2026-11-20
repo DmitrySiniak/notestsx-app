@@ -1,7 +1,7 @@
 import type { Note } from "../types"
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 
 interface Props {
   onSubmit: (note: Omit<Note, "id">) => void
@@ -16,7 +16,7 @@ type CreateNoteFormValues = {
 }
 
 export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const navigate = useNavigate()
 
   const {

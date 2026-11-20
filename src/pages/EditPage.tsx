@@ -2,14 +2,14 @@ import { useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import CreateNoteForm from "../components/CreateNoteForm"
 import { fetchNote } from "../api"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { useUpdateNote } from "../hooks/useNoteMutations"
 import type { Note } from "../types"
 
 export default function EditNotePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const updateMutation = useUpdateNote()
 
   const { isLoading, error, data } = useQuery<Note | null>({

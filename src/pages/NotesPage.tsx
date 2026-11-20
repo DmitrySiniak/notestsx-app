@@ -2,14 +2,14 @@ import { useState } from "react"
 import type { NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
 import NoteFilterForm from "../components/NoteFilterForm"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { useDeleteNote } from "../hooks/useNoteMutations"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { fetchTags } from "../api"
 
 export default function NotesPage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const deleteMutation = useDeleteNote()
 
   const [filters, setFilters] = useState<NoteFilters>({

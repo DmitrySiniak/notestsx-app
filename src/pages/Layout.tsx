@@ -2,7 +2,7 @@ import { useAuthStore } from "../stores/auth.state"
 import { Link, Navigate, Outlet } from "react-router"
 
 export default function Layout() {
-  const { user, setUser } = useAuthStore()
+  const { user, logout } = useAuthStore()
 
   if (!user) {
     return <Navigate to="/login" />
@@ -18,7 +18,7 @@ export default function Layout() {
               Signed as: {user.email}
             </span>
             <Link to="/notes">На главную</Link>
-            <button onClick={() => setUser(null)}>Выйти из профиля</button>
+            <button onClick={() => logout()}>Выйти из профиля</button>
           </div>
         </div>
       </header>

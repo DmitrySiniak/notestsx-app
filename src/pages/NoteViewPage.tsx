@@ -2,13 +2,13 @@ import { Link, useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { Note } from "../types"
 import { fetchNote } from "../api"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { useDeleteNote } from "../hooks/useNoteMutations"
 
 export default function NoteViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const deleteMutation = useDeleteNote()
 
   const { isLoading, error, data } = useQuery<Note | null>({
@@ -18,7 +18,6 @@ export default function NoteViewPage() {
     enabled: !!id,
   })
 
-  // чужая заметка = как будто её нет
   const note = data && data.authorId === user!.id ? data : null
 
   function handleDelete() {
