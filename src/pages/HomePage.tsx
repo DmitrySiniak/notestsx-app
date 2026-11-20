@@ -1,8 +1,8 @@
 import { Link, Navigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 
 export default function HomePage() {
-  const { user } = useAuthContext()
+  const user = useAuthStore((s) => s.user)
 
   if (user) {
     return <Navigate to="/notes"></Navigate>

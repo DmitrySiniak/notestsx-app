@@ -9,7 +9,7 @@ import type { Note } from "../types"
 export default function EditNotePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const updateMutation = useUpdateNote()
 
   const { isLoading, error, data } = useQuery<Note | null>({

@@ -12,7 +12,9 @@ type registerFormValues = {
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { user, login: saveUser } = useAuthStore()
+  const saveUser = useAuthStore((s) => s.login)
+  const user = useAuthStore((s) => s.user)
+
   const {
     register,
     handleSubmit,

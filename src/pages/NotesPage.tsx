@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query"
 import { fetchTags } from "../api"
 
 export default function NotesPage() {
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const deleteMutation = useDeleteNote()
 
   const [filters, setFilters] = useState<NoteFilters>({

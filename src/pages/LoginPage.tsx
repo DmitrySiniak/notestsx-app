@@ -11,7 +11,9 @@ type loginFormValues = {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { user, login: saveUser } = useAuthStore()
+  const saveUser = useAuthStore((s) => s.login)
+  const user = useAuthStore((s) => s.user)
+
   const {
     register,
     handleSubmit,

@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import type { Note } from "../types"
+import { useFavoritesStore } from "../stores/favorites.state"
 
 interface Props {
   note: Note
@@ -15,11 +16,33 @@ function handleDelete(note: Note, onDelete: (id: string) => void) {
 }
 
 export default function NoteCard({ note, onDelete }: Props) {
+  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
+  const isFavorite = useFavoritesStore((state) =>
+    state.noteIds.includes(note.id),
+  )
+
   return (
     <div className="bg-white border rounded-lg p-5">
-      <h2 className="text-lg font-semibold">
-        <Link to={`/notes/${note.id}`}>{note.title}</Link>
-      </h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-lg font-semibold">
+          <Link to={`/notes/${note.id}`}>{note.title}</Link>
+        </h2>
+
+        <button
+          type="button"
+          aria-label={
+            isFavorite ? "Убрать из избранного" : "Добавить в избранное"
+          }
+          className={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl transition-colors ${
+            isFavorite
+              ? "bg-amber-100 text-amber-500 hover:bg-amber-200"
+              : "text-gray-400 hover:bg-gray-100 hover:text-amber-500"
+          }`}
+          onClick={() => toggleFavorite(note.id)}
+        >
+          {isFavorite ? "★" : "☆"}
+        </button>
+      </div>
 
       <p className="text-sm text-gray-500">
         {note.createdAt.toLocaleDateString()}

@@ -24,6 +24,11 @@
       "email": "dimaa75@mail.com",
       "password": "657468969",
       "id": "DcPhwIP"
+    },
+    {
+      "email": "dimaaa@mail.com",
+      "password": "12345678",
+      "id": "QbXoXEE"
     }
   ],
   "notes": [
@@ -97,6 +102,17 @@
         "3"
       ],
       "id": 8
+    },
+    {
+      "authorId": "QbXoXEE",
+      "title": "sadasd",
+      "content": "asdas",
+      "createdAt": "2026-11-20T22:54:33.093Z",
+      "hidden": false,
+      "tags": [
+        "react"
+      ],
+      "id": 9
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

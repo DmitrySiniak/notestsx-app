@@ -8,7 +8,7 @@ import { useDeleteNote } from "../hooks/useNoteMutations"
 export default function NoteViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const deleteMutation = useDeleteNote()
 
   const { isLoading, error, data } = useQuery<Note | null>({
