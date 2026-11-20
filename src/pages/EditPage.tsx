@@ -1,19 +1,29 @@
 import { useNavigate, useParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
 import CreateNoteForm from "../components/CreateNoteForm"
-import { useNote } from "../hooks/useNoteContext"
+import { fetchNote } from "../api"
+import { useAuthContext } from "../hooks/useAuthContext"
+import { useUpdateNote } from "../hooks/useNoteMutations"
 import type { Note } from "../types"
 
 export default function EditNotePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { note, isLoading } = useNote(id!)
+  const { user } = useAuthContext()
+  const updateMutation = useUpdateNote()
+
+  const { isLoading, error, data } = useQuery<Note | null>({
+    queryKey: ["note", id],
+    queryFn: ({ signal }) => fetchNote({ signal, id: id! }),
+    staleTime: 1000 * 60 * 5,
+    enabled: !!id,
+  })
+
+  const note = data && data.authorId === user!.id ? data : null
 
   function handleSubmit(updated: Omit<Note, "id">) {
-    fetch(`http://localhost:3000/notes/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updated),
-    }).then(() => navigate(`/notes/${id}`))
+    updateMutation.mutate({ id: id!, note: updated })
+    navigate(`/notes/${id}`)
   }
 
   if (isLoading) {
@@ -22,6 +32,10 @@ export default function EditNotePage() {
         <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
       </div>
     )
+  }
+
+  if (error) {
+    return <p className="text-gray-500">Ошибка: {error.message}</p>
   }
 
   if (!note) return <p className="text-gray-500">Заметка не найдена</p>

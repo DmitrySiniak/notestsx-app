@@ -39,7 +39,7 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
       authorId: user!.id,
       title: data.title.trim(),
       content: data.content.trim(),
-      createdAt: new Date(),
+      createdAt: editingNote?.createdAt ?? new Date(),
       hidden: data.hidden,
       tags: data.tags
         .split(",")

@@ -1,18 +1,15 @@
 import CreateNoteForm from "../components/CreateNoteForm"
 import type { Note } from "../types"
 import { useNavigate } from "react-router"
+import { useCreateNote } from "../hooks/useNoteMutations"
 
 export default function CreateNotePage() {
   const navigate = useNavigate()
+  const createMutation = useCreateNote()
 
   function handleSubmit(note: Omit<Note, "id">) {
-    fetch("http://localhost:3000/notes", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(note),
-    }).then(() => navigate("/notes"))
+    createMutation.mutate(note)
+    navigate("/notes")
   }
 
   return (
