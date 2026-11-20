@@ -11,6 +11,7 @@ import EditNotePage from "./pages/EditPage"
 import NotFoundPage from "./pages/NotFoundPage"
 import HomePage from "./pages/HomePage"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 
 const queryClient = new QueryClient()
 
@@ -63,6 +64,7 @@ export default function App() {
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
+      <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )
 }
