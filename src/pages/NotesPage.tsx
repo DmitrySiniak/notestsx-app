@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react"
-import type { NoteDTO, NoteFilters } from "../types"
+import { useState } from "react"
+import type { NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthContext } from "../hooks/useAuthContext"
 import { Link } from "react-router"
-import { useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { deleteNote, fetchTags } from "../api"
 
 export default function NotesPage() {
   const { user } = useAuthContext()
   const queryClient = useQueryClient()
-  const [uniqueTags, setUniqueTags] = useState<string[]>([])
 
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
@@ -24,32 +24,16 @@ export default function NotesPage() {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
 
-  function fetchAllTags() {
-    fetch(`http://localhost:3000/notes?authorId=${user!.id}`)
-      .then((res) => res.json())
-      .then((data: NoteDTO[]) => {
-        const tags: string[] = []
-        data.forEach((note) => {
-          note.tags.forEach((tag) => {
-            tags.push(tag)
-          })
-        })
-        setUniqueTags([...new Set(tags)])
-      })
-  }
-
-  useEffect(() => {
-    fetchAllTags()
-  }, [])
+  const { data: uniqueTags = [] } = useQuery({
+    queryKey: ["tags", user!.id],
+    queryFn: ({ signal }) => fetchTags({ signal, authorId: user!.id }),
+  })
 
   function handleDelete(id: string) {
-    fetch(`http://localhost:3000/notes/${id}`, { method: "DELETE" })
-      .then(() => {
-        queryClient.setQueryData<NoteDTO[]>(["notes"], (notes = []) =>
-          notes.filter((note) => note.id !== id),
-        )
-      })
-      .then(fetchAllTags)
+    deleteNote(id).then(() => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.invalidateQueries({ queryKey: ["tags"] })
+    })
   }
 
   return (
