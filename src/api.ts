@@ -3,11 +3,9 @@ import { mapNoteFromDTO } from "./utils"
 
 const API_URL = import.meta.env.VITE_API_URL
 
-const NOTES_PER_PAGE = 2 // потом поставь 10
+const NOTES_PER_PAGE = 2
 
 export type NotesPage = Awaited<ReturnType<typeof fetchNotes>>
-
-// ---------- заметки ----------
 
 export function getFilterParams(filters: NoteFilters) {
   const params = new URLSearchParams()
@@ -33,13 +31,11 @@ export const fetchNotes = async ({
   })
   if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
 
-  // сколько заметок всего подходит под фильтры
   const total = Number(response.headers.get("X-Total-Count"))
   const notes = (await response.json()) as NoteDTO[]
 
   return {
     data: notes.map(mapNoteFromDTO),
-    // есть ли ещё страница: если показали меньше, чем всего, то да
     next: page * NOTES_PER_PAGE < total ? page + 1 : null,
   }
 }
@@ -52,7 +48,7 @@ export const fetchNote = async ({
   signal: AbortSignal
 }) => {
   const response = await fetch(`${API_URL}/notes/${id}`, { signal })
-  if (response.status === 404) return null // такой заметки нет
+  if (response.status === 404) return null
   if (!response.ok) throw new Error("Не удалось загрузить заметку")
   return mapNoteFromDTO((await response.json()) as NoteDTO)
 }
@@ -81,8 +77,6 @@ export const updateNote = ({
 
 export const deleteNote = (id: string) => send("DELETE", `/notes/${id}`)
 
-// ---------- пользователи ----------
-
 export const login = async ({
   email,
   password,
@@ -109,8 +103,6 @@ export const registerUser = ({
   email: string
   password: string
 }) => send<User>("POST", "/users", { email, password })
-
-// ---------- общие функции ----------
 
 async function get<T>(url: string, { signal }: { signal?: AbortSignal } = {}) {
   const response = await fetch(API_URL + url, { signal })

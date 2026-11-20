@@ -1,53 +1,54 @@
 import { useForm } from "react-hook-form"
-import { useNavigate, Link } from "react-router"
+import { Link, Navigate, useNavigate } from "react-router"
+import { useMutation } from "@tanstack/react-query"
 import { useAuthContext } from "../hooks/useAuthContext"
+import { emailExists, registerUser } from "../api"
 
 type registerFormValues = {
   email: string
   password: string
+  confirmPassword: string
 }
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { setUser } = useAuthContext()
+  const { user, setUser } = useAuthContext()
 
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { isValid, errors },
   } = useForm<registerFormValues>({
     mode: "onBlur",
   })
 
-  const checkEmailExists = (email: string) => {
-    const params = new URLSearchParams()
-    params.set("email", email)
+  const registerMutation = useMutation({
+    mutationFn: registerUser,
+    onSuccess: (newUser) => {
+      setUser(newUser)
+      navigate("/notes")
+    },
+  })
 
-    return fetch(`http://localhost:3000/users?${params.toString()}`)
-      .then((res) => res.json())
-      .then((users) => {
-        return users.length > 0 ? "Почта занята" : true
-      })
+  const checkEmailExists = async (email: string) => {
+    const exists = await emailExists(email)
+    return exists ? "Почта занята" : true
+  }
+
+  const checkPasswordsMatch = (confirmPassword: string) => {
+    if (confirmPassword !== getValues("password")) {
+      return "Пароли не совпадают"
+    }
+    return true
   }
 
   const handleRegister = (data: registerFormValues) => {
-    const newUser = {
-      email: data.email,
-      password: data.password,
-    }
+    registerMutation.mutate({ email: data.email, password: data.password })
+  }
 
-    fetch("http://localhost:3000/users", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(newUser),
-    })
-      .then((res) => res.json())
-      .then((user) => {
-        setUser(user)
-        navigate("/notes")
-      })
+  if (user) {
+    return <Navigate to="/notes" />
   }
 
   return (
@@ -66,34 +67,56 @@ export default function RegisterPage() {
               validate: checkEmailExists,
             })}
           />
-
           {errors.email && (
             <p className="text-sm text-red-500">{errors.email.message}</p>
           )}
 
           <input
             type="password"
-            placeholder="Пароль"
+            placeholder="Пароль (минимум 8 символов)"
             className="w-full border rounded-lg p-2"
             {...register("password", {
               required: true,
               minLength: {
                 value: 8,
-                message: "Пароль должен быть не менее 8 символов",
+                message: "Пароль должен быть не короче 8 символов",
               },
+              deps: ["confirmPassword"],
             })}
           />
-
           {errors.password && (
             <p className="text-sm text-red-500">{errors.password.message}</p>
           )}
 
+          <input
+            type="password"
+            placeholder="Повторите пароль"
+            className="w-full border rounded-lg p-2"
+            {...register("confirmPassword", {
+              required: true,
+              validate: checkPasswordsMatch,
+            })}
+          />
+          {errors.confirmPassword && (
+            <p className="text-sm text-red-500">
+              {errors.confirmPassword.message}
+            </p>
+          )}
+
+          {registerMutation.isError && (
+            <p className="text-sm text-red-500">
+              {registerMutation.error.message}
+            </p>
+          )}
+
           <button
             type="submit"
-            disabled={!isValid}
+            disabled={!isValid || registerMutation.isPending}
             className="w-full bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
           >
-            Зарегистрироваться
+            {registerMutation.isPending
+              ? "Регистрируем..."
+              : "Зарегистрироваться"}
           </button>
         </form>
 

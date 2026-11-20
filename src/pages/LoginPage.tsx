@@ -1,6 +1,8 @@
 import { useForm } from "react-hook-form"
-import { useNavigate, Link } from "react-router"
+import { Link, Navigate, useNavigate } from "react-router"
+import { useMutation } from "@tanstack/react-query"
 import { useAuthContext } from "../hooks/useAuthContext"
+import { login } from "../api"
 
 type loginFormValues = {
   email: string
@@ -9,7 +11,7 @@ type loginFormValues = {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { setUser } = useAuthContext()
+  const { user, setUser } = useAuthContext()
 
   const {
     register,
@@ -19,18 +21,20 @@ export default function LoginPage() {
     mode: "onBlur",
   })
 
+  const loginMutation = useMutation({
+    mutationFn: login,
+    onSuccess: (loggedUser) => {
+      setUser(loggedUser)
+      navigate("/notes")
+    },
+  })
+
   const handleLogin = (data: loginFormValues) => {
-    const params = new URLSearchParams()
-    params.set("email", data.email)
-    params.set("password", data.password)
-    fetch(`http://localhost:3000/users?${params.toString()}`)
-      .then((res) => res.json())
-      .then(([user]) => {
-        if (user) {
-          setUser(user)
-          navigate("/notes")
-        }
-      })
+    loginMutation.mutate(data)
+  }
+
+  if (user) {
+    return <Navigate to="/notes" />
   }
 
   return (
@@ -52,12 +56,19 @@ export default function LoginPage() {
             className="w-full border rounded-lg p-2"
             {...register("password", { required: true })}
           />
+
+          {loginMutation.isError && (
+            <p className="text-sm text-red-500">
+              {loginMutation.error.message}
+            </p>
+          )}
+
           <button
             type="submit"
-            disabled={!isValid}
+            disabled={!isValid || loginMutation.isPending}
             className="w-full bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
           >
-            Войти
+            {loginMutation.isPending ? "Входим..." : "Войти"}
           </button>
         </form>
 

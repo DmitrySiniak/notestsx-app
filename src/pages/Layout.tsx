@@ -1,8 +1,8 @@
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { Link, Navigate, Outlet } from "react-router"
 
 export default function Layout() {
-  const { user, setUser } = useAuthContext()
+  const { user, setUser } = useAuthStore()
 
   if (!user) {
     return <Navigate to="/login" />

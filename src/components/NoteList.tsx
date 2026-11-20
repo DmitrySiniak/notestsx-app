@@ -1,7 +1,6 @@
-import { useEffect } from "react"
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import type { NoteFilters } from "../types"
-import { fetchNotes } from "../api"
+import { fetchNotes, getFilterParams } from "../api"
 import NoteCard from "./NoteCard"
 
 interface Props {
@@ -10,7 +9,7 @@ interface Props {
 }
 
 export default function NoteList({ filters, onDelete }: Props) {
-  const queryClient = useQueryClient()
+  const filtersKey = getFilterParams(filters).toString()
 
   const {
     isLoading,
@@ -20,16 +19,12 @@ export default function NoteList({ filters, onDelete }: Props) {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["notes"],
+    queryKey: ["notes", filtersKey],
     queryFn: ({ signal, pageParam }) =>
       fetchNotes({ signal, filters, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.next,
   })
-
-  useEffect(() => {
-    queryClient.resetQueries({ queryKey: ["notes"] })
-  }, [filters, queryClient])
 
   if (isLoading) {
     return (
