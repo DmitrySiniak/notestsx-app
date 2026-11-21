@@ -78,14 +78,14 @@ export default function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
     <div className="flex flex-wrap items-center gap-3">
       <input
         type="text"
-        className="border rounded-lg p-2 bg-white"
+        className="border rounded-lg p-2 bg-white dark:bg-gray-800"
         placeholder="Search notes..."
         value={search}
         onChange={handleSearchChange}
       />
 
       <select
-        className="border rounded-lg p-2 bg-white"
+        className="border rounded-lg p-2 bg-white dark:bg-gray-800"
         value={sortType}
         onChange={handleSortChange}
       >
@@ -111,7 +111,7 @@ export default function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
           className={
             selectedTags.includes(tag)
               ? "bg-violet-600 text-white rounded-lg px-3 py-1 text-sm"
-              : "bg-white border rounded-lg px-3 py-1 text-sm"
+              : "bg-white dark:bg-gray-800 border rounded-lg px-3 py-1 text-sm"
           }
         >
           {tag}

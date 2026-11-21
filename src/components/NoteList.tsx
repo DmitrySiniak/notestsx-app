@@ -35,7 +35,11 @@ export default function NoteList({ filters, onDelete }: Props) {
   }
 
   if (error) {
-    return <p className="text-gray-500 mt-10">Ошибка: {error.message}</p>
+    return (
+      <p className="text-gray-500 dark:text-gray-400 mt-10">
+        Ошибка: {error.message}
+      </p>
+    )
   }
 
   return (
@@ -49,7 +53,9 @@ export default function NoteList({ filters, onDelete }: Props) {
           )}
         </div>
       ) : (
-        <p className="text-center text-gray-500 mt-10">Заметок не найдено</p>
+        <p className="text-center text-gray-500 dark:text-gray-400 mt-10">
+          Заметок не найдено
+        </p>
       )}
 
       {hasNextPage && (

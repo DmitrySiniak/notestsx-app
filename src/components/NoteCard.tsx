@@ -22,7 +22,7 @@ export default function NoteCard({ note, onDelete }: Props) {
   )
 
   return (
-    <div className="bg-white border rounded-lg p-5">
+    <div className="bg-white dark:bg-gray-800 border rounded-lg p-5">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-lg font-semibold">
           <Link to={`/notes/${note.id}`}>{note.title}</Link>
@@ -36,7 +36,7 @@ export default function NoteCard({ note, onDelete }: Props) {
           className={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl transition-colors ${
             isFavorite
               ? "bg-amber-100 text-amber-500 hover:bg-amber-200"
-              : "text-gray-400 hover:bg-gray-100 hover:text-amber-500"
+              : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-amber-500"
           }`}
           onClick={() => toggleFavorite(note.id)}
         >
@@ -44,20 +44,25 @@ export default function NoteCard({ note, onDelete }: Props) {
         </button>
       </div>
 
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         {note.createdAt.toLocaleDateString()}
       </p>
 
       <p className="mt-2">{note.content}</p>
 
-      <p className="text-sm text-violet-600 mt-2">{note.tags.join(", ")}</p>
+      <p className="text-sm text-violet-600 dark:text-violet-400 mt-2">
+        {note.tags.join(", ")}
+      </p>
 
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         {note.hidden ? "Hidden" : "Visible"}
       </p>
 
       <div className="flex justify-end gap-4 text-sm mt-3">
-        <Link to={`/notes/${note.id}/edit`} className="text-violet-600">
+        <Link
+          to={`/notes/${note.id}/edit`}
+          className="text-violet-600 dark:text-violet-400"
+        >
           Редактировать
         </Link>
 

@@ -55,7 +55,7 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
         <input
           type="text"
           placeholder="Add title"
-          className="w-full border rounded-lg p-2 bg-white"
+          className="w-full border rounded-lg p-2 bg-white dark:bg-gray-800"
           {...register("title", {
             validate: (value) => {
               return value.trim().length > 0 ? true : "Title is required"
@@ -70,7 +70,7 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
       <textarea
         rows={6}
         placeholder="Add content"
-        className="w-full border rounded-lg p-2 bg-white"
+        className="w-full border rounded-lg p-2 bg-white dark:bg-gray-800"
         {...register("content")}
       />
 
@@ -78,7 +78,7 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
         <input
           type="text"
           placeholder="Add tags"
-          className="w-full border rounded-lg p-2 bg-white"
+          className="w-full border rounded-lg p-2 bg-white dark:bg-gray-800"
           {...register("tags", {
             validate: (value) => {
               const tags = value
@@ -103,7 +103,7 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
         <button
           type="button"
           onClick={() => navigate("/notes")}
-          className="flex-1 bg-white border rounded-lg py-2 hover:bg-gray-100"
+          className="flex-1 bg-white dark:bg-gray-800 border rounded-lg py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           Отмена
         </button>

@@ -9,14 +9,14 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 ">
+      <header className="bg-white dark:bg-gray-800 border-b">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link to="/notes" className="text-lg font-bold">
             Notes
           </Link>
-          <div className="flex gap-4 text-sm text-violet-600">
-            <span className="text-xs text-gray-500">
+          <div className="flex gap-4 text-sm text-violet-600 dark:text-violet-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               Signed as: {user.email}
             </span>
             <Link to="/notes">На главную</Link>

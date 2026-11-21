@@ -35,10 +35,17 @@ export default function EditNotePage() {
   }
 
   if (error) {
-    return <p className="text-gray-500">Ошибка: {error.message}</p>
+    return (
+      <p className="text-gray-500 dark:text-gray-400">
+        Ошибка: {error.message}
+      </p>
+    )
   }
 
-  if (!note) return <p className="text-gray-500">Заметка не найдена</p>
+  if (!note)
+    return (
+      <p className="text-gray-500 dark:text-gray-400">Заметка не найдена</p>
+    )
 
   return (
     <div>

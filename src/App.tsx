@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import LoginPage from "./pages/LoginPage"
@@ -9,6 +10,8 @@ import NoteViewPage from "./pages/NoteViewPage"
 import EditNotePage from "./pages/EditPage"
 import NotFoundPage from "./pages/NotFoundPage"
 import HomePage from "./pages/HomePage"
+import ThemeToggle from "./components/ThemeToggle"
+import { useThemeStore } from "./stores/theme.state"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 
@@ -58,9 +61,16 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
+  const theme = useThemeStore((s) => s.theme)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
+  }, [theme])
+
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <ThemeToggle />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )

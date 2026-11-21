@@ -34,32 +34,47 @@ export default function NoteViewPage() {
   }
 
   if (error) {
-    return <p className="text-gray-500">Ошибка: {error.message}</p>
+    return (
+      <p className="text-gray-500 dark:text-gray-400">
+        Ошибка: {error.message}
+      </p>
+    )
   }
 
-  if (!note) return <p className="text-gray-500">Заметка не найдена</p>
+  if (!note)
+    return (
+      <p className="text-gray-500 dark:text-gray-400">Заметка не найдена</p>
+    )
 
   return (
     <div>
-      <Link to="/notes" className="text-sm text-violet-600">
+      <Link
+        to="/notes"
+        className="text-sm text-violet-600 dark:text-violet-400"
+      >
         ← Назад к заметкам
       </Link>
 
-      <div className="bg-white border rounded-lg p-6 mt-4">
+      <div className="bg-white dark:bg-gray-800 border rounded-lg p-6 mt-4">
         <h1 className="text-2xl font-bold">{note.title}</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           {note.createdAt.toLocaleDateString()}
         </p>
 
         <p className="mt-4 whitespace-pre-wrap">{note.content}</p>
 
-        <p className="text-sm text-violet-600 mt-4">{note.tags.join(", ")}</p>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-violet-600 dark:text-violet-400 mt-4">
+          {note.tags.join(", ")}
+        </p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           {note.hidden ? "Hidden" : "Visible"}
         </p>
 
         <div className="flex gap-4 text-sm mt-4">
-          <Link to={`/notes/${id}/edit`} className="text-violet-600">
+          <Link
+            to={`/notes/${id}/edit`}
+            className="text-violet-600 dark:text-violet-400"
+          >
             Редактировать
           </Link>
           <button onClick={handleDelete} className="text-red-500">
