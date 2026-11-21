@@ -11,6 +11,7 @@ import EditNotePage from "./pages/EditPage"
 import NotFoundPage from "./pages/NotFoundPage"
 import HomePage from "./pages/HomePage"
 import ThemeToggle from "./components/ThemeToggle"
+import Toaster from "./components/Toaster"
 import { useThemeStore } from "./stores/theme.state"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
@@ -71,6 +72,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <ThemeToggle />
+      <Toaster />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )

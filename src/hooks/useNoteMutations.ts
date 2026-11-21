@@ -5,9 +5,14 @@ import {
   type QueryClient,
 } from "@tanstack/react-query"
 import { createNote, deleteNote, updateNote, type NotesPage } from "../api"
+import { useToastStore } from "../stores/toast.state"
 import type { Note } from "../types"
 
 type NotesCache = InfiniteData<NotesPage>
+
+function notify(message: string) {
+  useToastStore.getState().showToast(message)
+}
 
 function savePreviousNotes(queryClient: QueryClient) {
   return queryClient.getQueriesData<NotesCache>({ queryKey: ["notes"] })
@@ -29,6 +34,17 @@ function changeNotes(queryClient: QueryClient, fn: (notes: Note[]) => Note[]) {
         pages: old.pages.map((page) => ({ ...page, data: fn(page.data) })),
       },
   )
+}
+
+function findTitle(queryClient: QueryClient, id: string) {
+  const lists = queryClient.getQueriesData<NotesCache>({ queryKey: ["notes"] })
+  for (const [, data] of lists) {
+    const note = data?.pages
+      .flatMap((page) => page.data)
+      .find((n) => n.id === id)
+    if (note) return note.title
+  }
+  return queryClient.getQueryData<Note | null>(["note", id])?.title ?? ""
 }
 
 function refreshNotes(queryClient: QueryClient) {
@@ -59,6 +75,9 @@ export function useCreateNote() {
       )
       return { previousNotes }
     },
+    onSuccess: (_data, note) => {
+      notify(`Заметка "${note.title}" создана`)
+    },
     onError: (_error, _note, context) => {
       if (context) restorePreviousNotes(queryClient, context.previousNotes)
     },
@@ -87,6 +106,9 @@ export function useUpdateNote() {
       )
       return { previousNotes, previousNote }
     },
+    onSuccess: (_data, { note }) => {
+      notify(`Заметка "${note.title}" обновлена`)
+    },
     onError: (_error, { id }, context) => {
       if (!context) return
       restorePreviousNotes(queryClient, context.previousNotes)
@@ -107,15 +129,17 @@ export function useDeleteNote() {
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ["notes"] })
       const previousNotes = savePreviousNotes(queryClient)
+      const title = findTitle(queryClient, id)
 
       changeNotes(queryClient, (notes) => notes.filter((n) => n.id !== id))
-      return { previousNotes }
+      return { previousNotes, title }
+    },
+    onSuccess: (_data, id, context) => {
+      queryClient.removeQueries({ queryKey: ["note", id] })
+      if (context) notify(`Заметка "${context.title}" удалена`)
     },
     onError: (_error, _id, context) => {
       if (context) restorePreviousNotes(queryClient, context.previousNotes)
-    },
-    onSuccess: (_data, id) => {
-      queryClient.removeQueries({ queryKey: ["note", id] })
     },
     onSettled: () => refreshNotes(queryClient),
   })
