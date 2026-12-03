@@ -7,6 +7,7 @@ import { useDeleteNote } from "../hooks/useNoteMutations"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { fetchTags } from "../api"
+import useDebounce from "../hooks/useDebounce"
 
 export default function NotesPage() {
   const user = useAuthStore((s) => s.user)
@@ -37,6 +38,8 @@ export default function NotesPage() {
     deleteMutation.mutate(id)
   }
 
+  const debouncedFilters = useDebounce(filters, 500)
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -55,7 +58,7 @@ export default function NotesPage() {
         onFilterChange={handleFilterChange}
       />
 
-      <NoteList filters={filters} onDelete={handleDelete} />
+      <NoteList filters={debouncedFilters} onDelete={handleDelete} />
     </div>
   )
 }
