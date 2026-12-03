@@ -27,20 +27,22 @@ export default function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
   }, [uniqueTags])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.trim()
     setSearch(e.target.value)
 
     onFilterChange("search", (params) => {
-      const value = e.target.value.trim()
       if (value) {
         params.set("title_like", value)
       }
     })
   }
+
   const handleShowHiddenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setShowHidden(e.target.checked)
+    const checked = e.target.checked
+    setShowHidden(checked)
 
     onFilterChange("showHidden", (params) => {
-      if (!e.target.checked) {
+      if (!checked) {
         params.set("hidden", "false")
       }
     })
