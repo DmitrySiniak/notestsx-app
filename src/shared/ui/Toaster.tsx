@@ -1,4 +1,4 @@
-import { useToastStore } from "../stores/toast.state"
+import { useToastStore } from "../lib"
 
 export default function Toaster() {
   const toasts = useToastStore((s) => s.toasts)

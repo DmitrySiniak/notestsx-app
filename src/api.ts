@@ -1,7 +1,6 @@
 import type { Note, NoteDTO, NoteFilters, User } from "./types"
 import { mapNoteFromDTO } from "./utils"
-
-const API_URL = import.meta.env.VITE_API_URL
+import { API_URL, get, send } from "@/shared/api"
 
 const NOTES_PER_PAGE = 2
 
@@ -103,23 +102,3 @@ export const registerUser = ({
   email: string
   password: string
 }) => send<User>("POST", "/users", { email, password })
-
-async function get<T>(url: string, { signal }: { signal?: AbortSignal } = {}) {
-  const response = await fetch(API_URL + url, { signal })
-  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
-  return response.json() as Promise<T>
-}
-
-async function send<T = unknown>(
-  method: "POST" | "PATCH" | "DELETE",
-  url: string,
-  body?: unknown,
-) {
-  const response = await fetch(API_URL + url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
-  return response.json() as Promise<T>
-}

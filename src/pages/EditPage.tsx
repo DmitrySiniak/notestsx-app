@@ -5,6 +5,7 @@ import { fetchNote } from "../api"
 import { useAuthStore } from "../stores/auth.state"
 import { useUpdateNote } from "../hooks/useNoteMutations"
 import type { Note } from "../types"
+import { Spinner } from "@/shared/ui"
 
 export default function EditNotePage() {
   const { id } = useParams()
@@ -27,11 +28,7 @@ export default function EditNotePage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center mt-10">
-        <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
-      </div>
-    )
+    return <Spinner />
   }
 
   if (error) {

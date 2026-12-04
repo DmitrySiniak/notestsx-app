@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import type { Note } from "../types"
 import { useFavoritesStore } from "../stores/favorites.state"
-import { useToastStore } from "../stores/toast.state"
+import { useToastStore } from "@/shared/lib"
 import { memo } from "react"
 
 interface Props {

@@ -3,6 +3,7 @@ import type { NoteFilters } from "../types"
 import { fetchNotes, getFilterParams } from "../api"
 import NoteCard from "./NoteCard"
 import { memo } from "react"
+import { Spinner } from "@/shared/ui"
 
 interface Props {
   filters: NoteFilters
@@ -27,11 +28,7 @@ function NoteList({ filters, onDelete }: Props) {
   })
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center mt-10">
-        <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
-      </div>
-    )
+    return <Spinner />
   }
 
   if (error) {

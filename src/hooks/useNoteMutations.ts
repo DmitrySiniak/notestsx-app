@@ -5,7 +5,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query"
 import { createNote, deleteNote, updateNote, type NotesPage } from "../api"
-import { useToastStore } from "../stores/toast.state"
+import { useToastStore } from "@/shared/lib"
 import type { Note } from "../types"
 
 type NotesCache = InfiniteData<NotesPage>
