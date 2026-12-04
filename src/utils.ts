@@ -1,13 +1,1 @@
-import type { Note, NoteDTO } from "./types"
-
-export function mapNoteFromDTO(note: NoteDTO): Note {
-  return {
-    id: note.id,
-    authorId: note.authorId,
-    title: note.title,
-    content: note.content,
-    createdAt: new Date(note.createdAt),
-    hidden: note.hidden,
-    tags: note.tags,
-  }
-}
+export * from "@/entities/note"

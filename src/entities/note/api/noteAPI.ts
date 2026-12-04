@@ -1,0 +1,77 @@
+import type { Note, NoteDTO, NoteFilters } from "../model/types"
+import { mapNoteFromDTO } from "../lib/mapNoteFromDTO"
+import { API_URL, get, send } from "@/shared/api"
+
+const NOTES_PER_PAGE = 2
+
+export type NotesPage = Awaited<ReturnType<typeof fetchNotes>>
+
+export function getFilterParams(filters: NoteFilters) {
+  const params = new URLSearchParams()
+  Object.values(filters).forEach((fn) => fn(params))
+  return params
+}
+
+export const fetchNotes = async ({
+  signal,
+  filters,
+  page,
+}: {
+  signal: AbortSignal
+  filters: NoteFilters
+  page: number
+}) => {
+  const params = getFilterParams(filters)
+  params.set("_page", page.toString())
+  params.set("_limit", NOTES_PER_PAGE.toString())
+
+  const response = await fetch(`${API_URL}/notes?${params.toString()}`, {
+    signal,
+  })
+  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
+
+  const total = Number(response.headers.get("X-Total-Count"))
+  const notes = (await response.json()) as NoteDTO[]
+
+  return {
+    data: notes.map(mapNoteFromDTO),
+    next: page * NOTES_PER_PAGE < total ? page + 1 : null,
+  }
+}
+
+export const fetchNote = async ({
+  signal,
+  id,
+}: {
+  id: string
+  signal: AbortSignal
+}) => {
+  const response = await fetch(`${API_URL}/notes/${id}`, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error("Не удалось загрузить заметку")
+  return mapNoteFromDTO((await response.json()) as NoteDTO)
+}
+
+export const fetchTags = async ({
+  signal,
+  authorId,
+}: {
+  signal: AbortSignal
+  authorId: string
+}) => {
+  const data = await get<NoteDTO[]>(`/notes?authorId=${authorId}`, { signal })
+  return [...new Set(data.flatMap((note) => note.tags))]
+}
+
+export const createNote = (note: Omit<Note, "id">) =>
+  send("POST", "/notes", note)
+
+export const updateNote = ({
+  id,
+  note,
+}: {
+  id: string
+  note: Omit<Note, "id">
+}) => send("PATCH", `/notes/${id}`, note)
+
+export const deleteNote = (id: string) => send("DELETE", `/notes/${id}`)
