@@ -2,13 +2,13 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import type { NoteFilters } from "../types"
 import { fetchNotes, getFilterParams } from "../api"
 import NoteCard from "./NoteCard"
+import { memo } from "react"
 
 interface Props {
   filters: NoteFilters
   onDelete: (id: string) => void
 }
-
-export default function NoteList({ filters, onDelete }: Props) {
+function NoteList({ filters, onDelete }: Props) {
   const filtersKey = getFilterParams(filters).toString()
 
   const {
@@ -72,3 +72,5 @@ export default function NoteList({ filters, onDelete }: Props) {
     </>
   )
 }
+
+export default memo(NoteList)

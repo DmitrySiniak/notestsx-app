@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useCallback } from "react"
 import type { NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
 import NoteFilterForm from "../components/NoteFilterForm"
@@ -8,6 +8,8 @@ import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { fetchTags } from "../api"
 import useDebounce from "../hooks/useDebounce"
+
+const emptyTags: string[] = []
 
 export default function NotesPage() {
   const user = useAuthStore((s) => s.user)
@@ -29,14 +31,18 @@ export default function NotesPage() {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
 
-  const { data: uniqueTags = [] } = useQuery({
+  const { data: uniqueTags = emptyTags } = useQuery({
     queryKey: ["tags", user!.id],
     queryFn: ({ signal }) => fetchTags({ signal, authorId: user!.id }),
   })
 
-  function handleDelete(id: string) {
-    deleteMutation.mutate(id)
-  }
+  const { mutate } = deleteMutation
+  const handleDelete = useCallback(
+    (id: string) => {
+      mutate(id)
+    },
+    [mutate],
+  )
 
   const debouncedFilters = useDebounce(filters, 500)
 

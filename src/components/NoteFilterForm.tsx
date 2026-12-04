@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react"
+import { memo } from "react"
 
 interface Props {
   uniqueTags: string[]
@@ -7,7 +8,7 @@ interface Props {
     fn: (params: URLSearchParams) => void,
   ) => void
 }
-export default function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
+function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
   const [search, setSearch] = useState("")
   const [showHidden, setShowHidden] = useState(true)
   const [sortType, setSortType] = useState("newest")
@@ -122,3 +123,5 @@ export default function NoteFilterForm({ uniqueTags, onFilterChange }: Props) {
     </div>
   )
 }
+
+export default memo(NoteFilterForm)

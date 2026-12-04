@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import type { Note } from "../types"
 import { useFavoritesStore } from "../stores/favorites.state"
 import { useToastStore } from "../stores/toast.state"
+import { memo } from "react"
 
 interface Props {
   note: Note
@@ -16,7 +17,7 @@ function handleDelete(note: Note, onDelete: (id: string) => void) {
   }
 }
 
-export default function NoteCard({ note, onDelete }: Props) {
+function NoteCard({ note, onDelete }: Props) {
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
   const isFavorite = useFavoritesStore((state) =>
     state.noteIds.includes(note.id),
@@ -85,3 +86,5 @@ export default function NoteCard({ note, onDelete }: Props) {
     </div>
   )
 }
+
+export default memo(NoteCard)
