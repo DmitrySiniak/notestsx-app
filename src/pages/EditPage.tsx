@@ -1,11 +1,14 @@
 import { useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import CreateNoteForm from "../components/CreateNoteForm"
-import { fetchNote } from "../api"
-import { useAuthStore } from "../stores/auth.state"
-import { useUpdateNote } from "../hooks/useNoteMutations"
-import type { Note } from "../types"
+import {
+  fetchNote,
+  NoteForm,
+  type Note,
+  type NoteFormData,
+} from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
 import { Spinner } from "@/shared/ui"
+import { useUpdateNote } from "../hooks/useNoteMutations"
 
 export default function EditNotePage() {
   const { id } = useParams()
@@ -22,11 +25,6 @@ export default function EditNotePage() {
 
   const note = data && data.authorId === user!.id ? data : null
 
-  function handleSubmit(updated: Omit<Note, "id">) {
-    updateMutation.mutate({ id: id!, note: updated })
-    navigate(`/notes/${id}`)
-  }
-
   if (isLoading) {
     return <Spinner />
   }
@@ -39,15 +37,32 @@ export default function EditNotePage() {
     )
   }
 
-  if (!note)
+  if (!note) {
     return (
       <p className="text-gray-500 dark:text-gray-400">Заметка не найдена</p>
     )
+  }
+
+  const handleSubmit = (formData: NoteFormData) => {
+    updateMutation.mutate({
+      id: id!,
+      note: {
+        ...formData,
+        authorId: note.authorId,
+        createdAt: note.createdAt,
+      },
+    })
+    navigate(`/notes/${id}`)
+  }
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Редактировать заметку</h1>
-      <CreateNoteForm onSubmit={handleSubmit} editingNote={note} />
+      <NoteForm
+        onSubmit={handleSubmit}
+        onCancel={() => navigate("/notes")}
+        editingNote={note}
+      />
     </div>
   )
 }

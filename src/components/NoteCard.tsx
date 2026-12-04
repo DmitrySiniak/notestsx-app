@@ -1,8 +1,7 @@
 import { Link } from "react-router"
-import type { Note } from "../types"
+import { NoteCard as NoteCardView, type Note } from "@/entities/note"
 import { useFavoritesStore } from "../stores/favorites.state"
 import { useToastStore } from "@/shared/lib"
-import { memo } from "react"
 
 interface Props {
   note: Note
@@ -17,7 +16,7 @@ function handleDelete(note: Note, onDelete: (id: string) => void) {
   }
 }
 
-function NoteCard({ note, onDelete }: Props) {
+export default function NoteCard({ note, onDelete }: Props) {
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
   const isFavorite = useFavoritesStore((state) =>
     state.noteIds.includes(note.id),
@@ -25,12 +24,9 @@ function NoteCard({ note, onDelete }: Props) {
   const showToast = useToastStore((s) => s.showToast)
 
   return (
-    <div className="bg-white dark:bg-gray-800 border rounded-lg p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-lg font-semibold">
-          <Link to={`/notes/${note.id}`}>{note.title}</Link>
-        </h2>
-
+    <NoteCardView
+      note={note}
+      headerButton={
         <button
           type="button"
           aria-label={
@@ -52,39 +48,23 @@ function NoteCard({ note, onDelete }: Props) {
         >
           {isFavorite ? "★" : "☆"}
         </button>
-      </div>
-
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {note.createdAt.toLocaleDateString()}
-      </p>
-
-      <p className="mt-2">{note.content}</p>
-
-      <p className="text-sm text-violet-600 dark:text-violet-400 mt-2">
-        {note.tags.join(", ")}
-      </p>
-
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {note.hidden ? "Hidden" : "Visible"}
-      </p>
-
-      <div className="flex justify-end gap-4 text-sm mt-3">
-        <Link
-          to={`/notes/${note.id}/edit`}
-          className="text-violet-600 dark:text-violet-400"
-        >
-          Редактировать
-        </Link>
-
-        <button
-          className="text-red-500"
-          onClick={() => handleDelete(note, onDelete)}
-        >
-          Удалить
-        </button>
-      </div>
-    </div>
+      }
+      footerButtons={
+        <>
+          <Link
+            to={`/notes/${note.id}/edit`}
+            className="text-violet-600 dark:text-violet-400"
+          >
+            Редактировать
+          </Link>
+          <button
+            className="text-red-500"
+            onClick={() => handleDelete(note, onDelete)}
+          >
+            Удалить
+          </button>
+        </>
+      }
+    />
   )
 }
-
-export default memo(NoteCard)

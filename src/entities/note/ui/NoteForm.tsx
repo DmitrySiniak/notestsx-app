@@ -1,30 +1,28 @@
-import type { Note } from "../types"
 import { useForm, type SubmitHandler } from "react-hook-form"
-import { useNavigate } from "react-router"
-import { useAuthStore } from "../stores/auth.state"
+import type { Note } from "../model/types"
+
+export type NoteFormData = Omit<Note, "id" | "authorId" | "createdAt">
 
 interface Props {
-  onSubmit: (note: Omit<Note, "id">) => void
+  onSubmit: (data: NoteFormData) => void
+  onCancel: () => void
   editingNote?: Note
 }
 
-type CreateNoteFormValues = {
+type NoteFormValues = {
   title: string
   content: string
   hidden: boolean
   tags: string
 }
 
-export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
-  const user = useAuthStore((s) => s.user)
-  const navigate = useNavigate()
-
+export default function NoteForm({ onSubmit, onCancel, editingNote }: Props) {
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isValid },
-  } = useForm<CreateNoteFormValues>({
+  } = useForm<NoteFormValues>({
     mode: "onBlur",
     defaultValues: {
       title: editingNote?.title || "",
@@ -34,12 +32,10 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
     },
   })
 
-  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
+  const handleFormSubmit: SubmitHandler<NoteFormValues> = (data) => {
     onSubmit({
-      authorId: user!.id,
       title: data.title.trim(),
       content: data.content.trim(),
-      createdAt: editingNote?.createdAt ?? new Date(),
       hidden: data.hidden,
       tags: data.tags
         .split(",")
@@ -102,7 +98,7 @@ export default function CreateNoteForm({ onSubmit, editingNote }: Props) {
       <div className="flex gap-3">
         <button
           type="button"
-          onClick={() => navigate("/notes")}
+          onClick={onCancel}
           className="flex-1 bg-white dark:bg-gray-800 border rounded-lg py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           Отмена

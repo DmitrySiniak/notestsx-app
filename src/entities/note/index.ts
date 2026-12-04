@@ -20,3 +20,6 @@ export {
   refreshNotes,
   type NotesCache,
 } from "./model/queries"
+export { default as NoteCard } from "./ui/NoteCard"
+export { default as NoteForm } from "./ui/NoteForm"
+export type { NoteFormData } from "./ui/NoteForm"
