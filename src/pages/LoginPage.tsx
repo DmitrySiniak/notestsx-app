@@ -1,38 +1,10 @@
-import { useForm } from "react-hook-form"
 import { Link, Navigate, useNavigate } from "react-router"
-import { useMutation } from "@tanstack/react-query"
-import { useAuthStore } from "../stores/auth.state"
-import { login } from "../api"
-
-type loginFormValues = {
-  email: string
-  password: string
-}
+import { useAuthStore } from "@/entities/user"
+import { LoginForm } from "@/features/auth"
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const saveUser = useAuthStore((s) => s.login)
   const user = useAuthStore((s) => s.user)
-
-  const {
-    register,
-    handleSubmit,
-    formState: { isValid },
-  } = useForm<loginFormValues>({
-    mode: "onBlur",
-  })
-
-  const loginMutation = useMutation({
-    mutationFn: login,
-    onSuccess: (loggedUser) => {
-      saveUser(loggedUser)
-      navigate("/notes")
-    },
-  })
-
-  const handleLogin = (data: loginFormValues) => {
-    loginMutation.mutate(data)
-  }
 
   if (user) {
     return <Navigate to="/notes" />
@@ -46,34 +18,7 @@ export default function LoginPage() {
           Войдите в свой аккаунт
         </p>
 
-        <form onSubmit={handleSubmit(handleLogin)} className="space-y-4">
-          <input
-            type="text"
-            placeholder="Email"
-            className="w-full border rounded-lg p-2"
-            {...register("email", { required: true })}
-          />
-          <input
-            type="password"
-            placeholder="Пароль"
-            className="w-full border rounded-lg p-2"
-            {...register("password", { required: true })}
-          />
-
-          {loginMutation.isError && (
-            <p className="text-sm text-red-500">
-              {loginMutation.error.message}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={!isValid || loginMutation.isPending}
-            className="w-full bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
-          >
-            {loginMutation.isPending ? "Входим..." : "Войти"}
-          </button>
-        </form>
+        <LoginForm onLoggedIn={() => navigate("/notes")} />
 
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-4 text-center">
           Нет аккаунта?{" "}
