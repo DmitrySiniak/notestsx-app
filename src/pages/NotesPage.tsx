@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react"
 import type { NoteFilters } from "../types"
 import NoteList from "../components/NoteList"
-import NoteFilterForm from "../components/NoteFilterForm"
+import { NoteFilterForm } from "@/features/note-filter"
 import { useAuthStore } from "../stores/auth.state"
 import { useDeleteNote } from "../hooks/useNoteMutations"
 import { Link } from "react-router"
