@@ -1,16 +1,14 @@
 import { Link, useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import type { Note } from "../types"
-import { fetchNote } from "../api"
-import { useAuthStore } from "../stores/auth.state"
-import { useDeleteNote } from "@/features/delete-note"
+import { fetchNote, type Note } from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
+import { DeleteNoteButton } from "@/features/delete-note"
 import { Spinner } from "@/shared/ui"
 
 export default function NoteViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
-  const deleteMutation = useDeleteNote()
 
   const { isLoading, error, data } = useQuery<Note | null>({
     queryKey: ["note", id],
@@ -20,11 +18,6 @@ export default function NoteViewPage() {
   })
 
   const note = data && data.authorId === user!.id ? data : null
-
-  function handleDelete() {
-    deleteMutation.mutate(id!)
-    navigate("/notes")
-  }
 
   if (isLoading) {
     return <Spinner />
@@ -38,10 +31,11 @@ export default function NoteViewPage() {
     )
   }
 
-  if (!note)
+  if (!note) {
     return (
       <p className="text-gray-500 dark:text-gray-400">Заметка не найдена</p>
     )
+  }
 
   return (
     <div>
@@ -69,14 +63,12 @@ export default function NoteViewPage() {
 
         <div className="flex gap-4 text-sm mt-4">
           <Link
-            to={`/notes/${id}/edit`}
+            to={`/notes/${note.id}/edit`}
             className="text-violet-600 dark:text-violet-400"
           >
             Редактировать
           </Link>
-          <button onClick={handleDelete} className="text-red-500">
-            Удалить
-          </button>
+          <DeleteNoteButton note={note} onDeleted={() => navigate("/notes")} />
         </div>
       </div>
     </div>

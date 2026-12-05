@@ -1,11 +1,11 @@
 import { Link, Navigate } from "react-router"
-import { useAuthStore } from "../stores/auth.state"
+import { useAuthStore } from "@/entities/user"
 
 export default function HomePage() {
   const user = useAuthStore((s) => s.user)
 
   if (user) {
-    return <Navigate to="/notes"></Navigate>
+    return <Navigate to="/notes" />
   }
 
   return (
