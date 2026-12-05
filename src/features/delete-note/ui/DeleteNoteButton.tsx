@@ -3,7 +3,7 @@ import { useDeleteNote } from "../model/useDeleteNote"
 
 interface Props {
   note: Note
-  onDeleted: () => void
+  onDeleted?: () => void
 }
 
 export default function DeleteNoteButton({ note, onDeleted }: Props) {

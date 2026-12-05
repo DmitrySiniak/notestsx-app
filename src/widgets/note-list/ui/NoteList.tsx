@@ -1,15 +1,20 @@
+import { Link } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
-import type { NoteFilters } from "../types"
-import { fetchNotes, getFilterParams } from "../api"
-import NoteCard from "./NoteCard"
-import { memo } from "react"
+import {
+  NoteCard,
+  fetchNotes,
+  getFilterParams,
+  type NoteFilters,
+} from "@/entities/note"
+import { FavoriteButton } from "@/features/favorite-note"
+import { DeleteNoteButton } from "@/features/delete-note"
 import { Spinner } from "@/shared/ui"
 
 interface Props {
   filters: NoteFilters
-  onDelete: (id: string) => void
 }
-function NoteList({ filters, onDelete }: Props) {
+
+export default function NoteList({ filters }: Props) {
   const filtersKey = getFilterParams(filters).toString()
 
   const {
@@ -45,7 +50,22 @@ function NoteList({ filters, onDelete }: Props) {
         <div className="space-y-4 mt-6">
           {notes!.pages.flatMap((page) =>
             page.data.map((note) => (
-              <NoteCard key={note.id} note={note} onDelete={onDelete} />
+              <NoteCard
+                key={note.id}
+                note={note}
+                headerButton={<FavoriteButton note={note} />}
+                footerButtons={
+                  <>
+                    <Link
+                      to={`/notes/${note.id}/edit`}
+                      className="text-violet-600 dark:text-violet-400"
+                    >
+                      Редактировать
+                    </Link>
+                    <DeleteNoteButton note={note} />
+                  </>
+                }
+              />
             )),
           )}
         </div>
@@ -69,5 +89,3 @@ function NoteList({ filters, onDelete }: Props) {
     </>
   )
 }
-
-export default memo(NoteList)

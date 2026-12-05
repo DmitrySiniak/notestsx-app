@@ -1,19 +1,13 @@
-import { useState, useCallback } from "react"
-import type { NoteFilters } from "../types"
-import NoteList from "../components/NoteList"
-import { NoteFilterForm } from "@/features/note-filter"
-import { useAuthStore } from "../stores/auth.state"
-import { useDeleteNote } from "@/features/delete-note"
+import { useState } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { fetchTags } from "../api"
-import useDebounce from "../hooks/useDebounce"
-
-const emptyTags: string[] = []
+import { fetchTags, type NoteFilters } from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
+import { NoteFilterForm } from "@/features/note-filter"
+import { NoteList } from "@/widgets/note-list"
 
 export default function NotesPage() {
   const user = useAuthStore((s) => s.user)
-  const deleteMutation = useDeleteNote()
 
   const [filters, setFilters] = useState<NoteFilters>({
     showHidden: () => {},
@@ -31,25 +25,17 @@ export default function NotesPage() {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
 
-  const { data: uniqueTags = emptyTags } = useQuery({
+  const { data: uniqueTags = [] } = useQuery({
     queryKey: ["tags", user!.id],
     queryFn: ({ signal }) => fetchTags({ signal, authorId: user!.id }),
   })
 
-  const { mutate } = deleteMutation
-  const handleDelete = useCallback(
-    (id: string) => {
-      mutate(id)
-    },
-    [mutate],
-  )
-
-  const debouncedFilters = useDebounce(filters, 500)
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Мои заметки</h1>
+        <h1 className="text-2xl font-bold">
+          <Link to="/notes">Мои заметки</Link>
+        </h1>
 
         <Link
           to="/notes/new"
@@ -64,7 +50,7 @@ export default function NotesPage() {
         onFilterChange={handleFilterChange}
       />
 
-      <NoteList filters={debouncedFilters} onDelete={handleDelete} />
+      <NoteList filters={filters} />
     </div>
   )
 }
