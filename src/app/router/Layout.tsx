@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router"
 import { useAuthStore } from "@/entities/user"
 import { Header } from "@/widgets/header"
 
-export default function Layout() {
+export default function ProtectedLayout() {
   const user = useAuthStore((s) => s.user)
 
   if (!user) {
