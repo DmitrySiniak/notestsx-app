@@ -1,4 +1,4 @@
-import { useThemeStore } from "../stores/theme.state"
+import { useThemeStore } from "../model/theme.state"
 
 export default function ThemeToggle() {
   const theme = useThemeStore((s) => s.theme)
