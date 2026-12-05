@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router"
 import { NoteForm, type NoteFormData } from "@/entities/note"
 import { useAuthStore } from "@/entities/user"
-import { useCreateNote } from "../hooks/useNoteMutations"
+import { useCreateNote } from "@/features/create-note"
 
 export default function CreateNotePage() {
   const navigate = useNavigate()

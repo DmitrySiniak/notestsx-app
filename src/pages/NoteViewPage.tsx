@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { Note } from "../types"
 import { fetchNote } from "../api"
 import { useAuthStore } from "../stores/auth.state"
-import { useDeleteNote } from "../hooks/useNoteMutations"
+import { useDeleteNote } from "@/features/delete-note"
 import { Spinner } from "@/shared/ui"
 
 export default function NoteViewPage() {

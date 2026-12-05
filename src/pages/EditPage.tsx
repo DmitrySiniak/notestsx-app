@@ -8,7 +8,7 @@ import {
 } from "@/entities/note"
 import { useAuthStore } from "@/entities/user"
 import { Spinner } from "@/shared/ui"
-import { useUpdateNote } from "../hooks/useNoteMutations"
+import { useUpdateNote } from "@/features/edit-note"
 
 export default function EditNotePage() {
   const { id } = useParams()
