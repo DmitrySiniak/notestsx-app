@@ -1,11 +1,7 @@
 import { Link } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
-import {
-  NoteCard,
-  fetchNotes,
-  getFilterParams,
-  type NoteFilters,
-} from "@/entities/note"
+import { NoteCard, fetchNotes, type NoteFilters } from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
 import { FavoriteButton } from "@/features/favorite-note"
 import { DeleteNoteButton } from "@/features/delete-note"
 import { Spinner } from "@/shared/ui"
@@ -15,7 +11,7 @@ interface Props {
 }
 
 export default function NoteList({ filters }: Props) {
-  const filtersKey = getFilterParams(filters).toString()
+  const user = useAuthStore((s) => s.user)
 
   const {
     isLoading,
@@ -25,9 +21,9 @@ export default function NoteList({ filters }: Props) {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["notes", filtersKey],
+    queryKey: ["notes", user!.id, filters.toString()],
     queryFn: ({ signal, pageParam }) =>
-      fetchNotes({ signal, filters, page: pageParam }),
+      fetchNotes({ signal, filters, authorId: user!.id, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.next,
   })

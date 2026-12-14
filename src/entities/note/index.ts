@@ -2,7 +2,7 @@ export type { Note, NoteDTO, NoteFilters } from "./model/types"
 export { mapNoteFromDTO } from "./lib/mapNoteFromDTO"
 
 export {
-  getFilterParams,
+  DEFAULT_PER_PAGE,
   fetchNotes,
   fetchNote,
   fetchTags,

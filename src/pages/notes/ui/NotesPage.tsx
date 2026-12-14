@@ -1,28 +1,23 @@
-import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { fetchTags, type NoteFilters } from "@/entities/note"
+import { fetchTags } from "@/entities/note"
 import { useAuthStore } from "@/entities/user"
 import { NoteFilterForm } from "@/features/note-filter"
 import { NoteList } from "@/widgets/note-list"
 
 export default function NotesPage() {
   const user = useAuthStore((s) => s.user)
+  const [filters, setSearchParams] = useSearchParams()
 
-  const [filters, setFilters] = useState<NoteFilters>({
-    showHidden: () => {},
-    sort: (params) => {
-      params.set("_sort", "createdAt")
-      params.set("_order", "desc")
-    },
-    authorId: (params) => params.set("authorId", user!.id),
-  })
-
-  const handleFilterChange = (
-    filter: string,
-    fn: (params: URLSearchParams) => void,
-  ) => {
-    setFilters((prev) => ({ ...prev, [filter]: fn }))
+  const handleFilterChange = (update: (params: URLSearchParams) => void) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        update(next)
+        return next
+      },
+      { replace: true },
+    )
   }
 
   const { data: uniqueTags = [] } = useQuery({
@@ -47,6 +42,7 @@ export default function NotesPage() {
 
       <NoteFilterForm
         uniqueTags={uniqueTags}
+        filters={filters}
         onFilterChange={handleFilterChange}
       />
 

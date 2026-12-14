@@ -2,28 +2,42 @@ import type { Note, NoteDTO, NoteFilters } from "../model/types"
 import { mapNoteFromDTO } from "../lib/mapNoteFromDTO"
 import { API_URL, get, send } from "@/shared/api"
 
-const NOTES_PER_PAGE = 2
+export const DEFAULT_PER_PAGE = 2
 
 export type NotesPage = Awaited<ReturnType<typeof fetchNotes>>
 
-export function getFilterParams(filters: NoteFilters) {
+function toBackendParams(filters: NoteFilters, authorId: string) {
   const params = new URLSearchParams()
-  Object.values(filters).forEach((fn) => fn(params))
+
+  params.set("authorId", authorId)
+  params.set("_sort", "createdAt")
+  params.set("_order", filters.get("sort") === "oldest" ? "asc" : "desc")
+
+  const search = filters.get("search")
+  if (search) params.set("title_like", search)
+
+  if (filters.get("showHidden") === "false") params.set("hidden", "false")
+
+  filters.getAll("tags").forEach((tag) => params.append("tags_like", tag))
+
   return params
 }
 
 export const fetchNotes = async ({
   signal,
   filters,
+  authorId,
   page,
 }: {
   signal: AbortSignal
   filters: NoteFilters
+  authorId: string
   page: number
 }) => {
-  const params = getFilterParams(filters)
+  const perPage = Number(filters.get("perPage")) || DEFAULT_PER_PAGE
+  const params = toBackendParams(filters, authorId)
   params.set("_page", page.toString())
-  params.set("_limit", NOTES_PER_PAGE.toString())
+  params.set("_limit", perPage.toString())
 
   const response = await fetch(`${API_URL}/notes?${params.toString()}`, {
     signal,
@@ -35,10 +49,9 @@ export const fetchNotes = async ({
 
   return {
     data: notes.map(mapNoteFromDTO),
-    next: page * NOTES_PER_PAGE < total ? page + 1 : null,
+    next: page * perPage < total ? page + 1 : null,
   }
 }
-
 export const fetchNote = async ({
   signal,
   id,
