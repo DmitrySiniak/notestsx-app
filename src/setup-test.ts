@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest"
-import { afterEach, beforeEach, vi } from "vitest"
+import { afterEach, beforeEach } from "vitest"
 import { cleanup } from "@testing-library/react"
 
 class MemoryStorage implements Storage {
@@ -25,7 +25,11 @@ class MemoryStorage implements Storage {
   }
 }
 
-vi.stubGlobal("localStorage", new MemoryStorage())
+Object.defineProperty(globalThis, "localStorage", {
+  value: new MemoryStorage(),
+  configurable: true,
+  writable: true,
+})
 
 beforeEach(() => localStorage.clear())
 afterEach(() => cleanup())
