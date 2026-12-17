@@ -47,6 +47,29 @@ describe("buildFetchNotesParams", () => {
       or: [{ content: { contains: "test" } }, { title: { contains: "test" } }],
     })
   })
+
+  const build = (query: string) =>
+    buildFetchNotesParams(new URLSearchParams(query), 1, user)
+
+  test("sorts newest first by default", () => {
+    expect(build("").get("_sort")).toBe("-createdAt")
+  })
+
+  test("takes _sort from filters", () => {
+    expect(build("_sort=createdAt").get("_sort")).toBe("createdAt")
+  })
+
+  test("excludes hidden notes when show_hidden is false", () => {
+    expect(build("show_hidden=false").get("hidden")).toBe("false")
+  })
+
+  test("does not filter by hidden by default", () => {
+    expect(build("").has("hidden")).toBe(false)
+  })
+
+  test("does not set _where without search", () => {
+    expect(build("").has("_where")).toBe(false)
+  })
 })
 
 function getMockUser(): User {
