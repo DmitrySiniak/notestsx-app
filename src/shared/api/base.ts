@@ -5,7 +5,8 @@ export async function get<T>(
   { signal }: { signal?: AbortSignal } = {},
 ) {
   const response = await fetch(API_URL + url, { signal })
-  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
+  if (response.ok === false)
+    throw new Error(`Ошибка запроса: ${response.status}`)
   return response.json() as Promise<T>
 }
 

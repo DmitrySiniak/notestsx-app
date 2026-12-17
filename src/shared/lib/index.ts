@@ -1,2 +1,2 @@
 export { useToastStore } from "./toast.state"
-export { useDebounce } from "./useDebounce"
+export { default as useDebounced } from "./use-debounced"

@@ -23,7 +23,7 @@ export default function NoteList({ filters }: Props) {
   } = useInfiniteQuery({
     queryKey: ["notes", user!.id, filters.toString()],
     queryFn: ({ signal, pageParam }) =>
-      fetchNotes({ signal, filters, authorId: user!.id, page: pageParam }),
+      fetchNotes({ signal, filters, user: user!, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.next,
   })

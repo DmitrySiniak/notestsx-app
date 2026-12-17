@@ -1,56 +1,63 @@
-import type { Note, NoteDTO, NoteFilters } from "../model/types"
+import type { User } from "@/entities/user"
+import type { Note, NoteDTO } from "../model/types"
 import { mapNoteFromDTO } from "../lib/mapNoteFromDTO"
 import { API_URL, get, send } from "@/shared/api"
 
-export const DEFAULT_PER_PAGE = 2
+interface NotesResponsePaginated {
+  data: NoteDTO[]
+  first: number
+  last: number
+  next: number | null
+  prev: number | null
+  items: number
+  pages: number
+}
 
 export type NotesPage = Awaited<ReturnType<typeof fetchNotes>>
-
-function toBackendParams(filters: NoteFilters, authorId: string) {
-  const params = new URLSearchParams()
-
-  params.set("authorId", authorId)
-  params.set("_sort", "createdAt")
-  params.set("_order", filters.get("sort") === "oldest" ? "asc" : "desc")
-
-  const search = filters.get("search")
-  if (search) params.set("title_like", search)
-
-  if (filters.get("showHidden") === "false") params.set("hidden", "false")
-
-  filters.getAll("tags").forEach((tag) => params.append("tags_like", tag))
-
-  return params
-}
 
 export const fetchNotes = async ({
   signal,
   filters,
-  authorId,
   page,
+  user,
 }: {
+  filters: URLSearchParams
   signal: AbortSignal
-  filters: NoteFilters
-  authorId: string
+  user: User
   page: number
 }) => {
-  const perPage = Number(filters.get("perPage")) || DEFAULT_PER_PAGE
-  const params = toBackendParams(filters, authorId)
-  params.set("_page", page.toString())
-  params.set("_limit", perPage.toString())
+  const params = buildFetchNotesParams(filters, page, user)
+  const query = params.toString() ? `?${params.toString()}` : ""
 
-  const response = await fetch(`${API_URL}/notes?${params.toString()}`, {
-    signal,
-  })
-  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
-
-  const total = Number(response.headers.get("X-Total-Count"))
-  const notes = (await response.json()) as NoteDTO[]
-
+  const body = await get<NotesResponsePaginated>(`/notes${query}`, { signal })
   return {
-    data: notes.map(mapNoteFromDTO),
-    next: page * perPage < total ? page + 1 : null,
+    ...body,
+    data: body.data.map(mapNoteFromDTO),
   }
+}
+
+export function buildFetchNotesParams(
+  filters: URLSearchParams,
+  page: number,
+  user: User,
+) {
+  const params = new URLSearchParams()
+  params.set("_page", page.toString())
+  params.set("_per_page", filters.get("per_page") || "2")
+  params.set("authorId", user.id)
+  params.set("_sort", filters.get("_sort") || "-createdAt")
+  if (filters.get("show_hidden") === "false") {
+    params.set("hidden", "false")
+  }
+
+  const search = filters.get("search")
+  if (search) {
+    const where = {
+      or: [{ content: { contains: search } }, { title: { contains: search } }],
+    }
+    params.set("_where", JSON.stringify(where))
+  }
+  return params
 }
 export const fetchNote = async ({
   signal,

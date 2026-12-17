@@ -8,10 +8,11 @@ export const login = async ({
   email: string
   password: string
 }) => {
-  const params = new URLSearchParams({ email, password })
+  const params = new URLSearchParams({ email })
   const users = await get<User[]>(`/users?${params.toString()}`)
-  if (users.length === 0) throw new Error("Неверный email или пароль")
-  return users[0]
+  const user = users.find((u) => u.password === password)
+  if (!user) throw new Error("Неверный email или пароль")
+  return user
 }
 
 export const emailExists = async (email: string) => {
