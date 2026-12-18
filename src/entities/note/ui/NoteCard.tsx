@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import type { Note } from "../model/types"
+import { SHOW_FAVORITE_BUTTON } from "../model/config"
 
 interface Props {
   note: Note
@@ -15,7 +16,7 @@ export default function NoteCard({ note, headerButton, footerButtons }: Props) {
         <h2 className="text-lg font-semibold">
           <Link to={`/notes/${note.id}`}>{note.title}</Link>
         </h2>
-        {headerButton}
+        {SHOW_FAVORITE_BUTTON && headerButton}
       </div>
 
       <p className="text-sm text-gray-500 dark:text-gray-400">
