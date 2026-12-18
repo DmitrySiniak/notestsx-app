@@ -24,7 +24,7 @@ export default defineConfig({
         "src/main.tsx",
       ],
 
-      reporter: ["text", "html", "lcov"],
+      reporter: ["text", "html", "lcov", "json-summary"],
       thresholds: {
         statements: 80,
         lines: 80,
