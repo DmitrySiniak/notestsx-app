@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vitest/config"
+import { configDefaults, defineConfig } from "vitest/config"
 import tailwindcss from "@tailwindcss/vite"
 import { fileURLToPath } from "url"
 
@@ -13,6 +13,17 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    exclude: [...configDefaults.exclude, "e2e/**"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test-utils/**",
+        "src/**/index.ts",
+        "src/main.tsx",
+      ],
+    },
     setupFiles: "./src/setup-test.ts",
     env: { VITE_API_URL: "http://localhost:3000" },
   },
