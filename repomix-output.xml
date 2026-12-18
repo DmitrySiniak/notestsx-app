@@ -1,0 +1,4215 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.github/
+  workflows/
+    tests.yml
+e2e/
+  auth.spec.ts
+  helpers.ts
+  notes.spec.ts
+src/
+  app/
+    providers/
+      QueryProvider.tsx
+    router/
+      index.tsx
+      Layout.tsx
+    styles/
+      main.css
+    App.tsx
+    index.ts
+  entities/
+    note/
+      api/
+        buildFetchNotesParams.test.ts
+        noteAPI.requests.test.ts
+        noteAPI.test.ts
+        noteAPI.ts
+      lib/
+        mapNoteFromDTO.test.ts
+        mapNoteFromDTO.ts
+      model/
+        queries.test.ts
+        queries.ts
+        types.ts
+      ui/
+        NoteCard.test.tsx
+        NoteCard.tsx
+        NoteForm.test.tsx
+        NoteForm.tsx
+      index.ts
+    user/
+      api/
+        userAPI.test.ts
+        userAPI.ts
+      model/
+        auth.state.test.ts
+        auth.state.ts
+        types.ts
+      index.ts
+  features/
+    auth/
+      ui/
+        LoginForm.tsx
+        RegisterForm.tsx
+      index.ts
+    create-note/
+      model/
+        useCreateNote.ts
+      index.ts
+    delete-note/
+      model/
+        useDeleteNote.ts
+      ui/
+        DeleteNoteButton.tsx
+      index.ts
+    edit-note/
+      model/
+        useUpdateNote.ts
+      index.ts
+    favorite-note/
+      model/
+        favorites.state.test.ts
+        favorites.state.ts
+      ui/
+        FavoriteButton.tsx
+      index.ts
+    note-filter/
+      ui/
+        NoteFilterForm.test.tsx
+        NoteFilterForm.tsx
+        Search.test.tsx
+        Search.tsx
+      index.ts
+    theme-toggle/
+      model/
+        theme.state.test.ts
+        theme.state.ts
+      ui/
+        ThemeToggle.tsx
+      index.ts
+  integration/
+    auth.test.tsx
+    favorites-theme.test.tsx
+    note-create.test.tsx
+    note-delete.test.tsx
+    notes-list.test.tsx
+    register.test.tsx
+    routing.test.tsx
+  pages/
+    home/
+      ui/
+        HomePage.tsx
+      index.ts
+    login/
+      ui/
+        LoginPage.tsx
+      index.ts
+    not-found/
+      ui/
+        NotFoundPage.tsx
+      index.ts
+    note-create/
+      ui/
+        CreateNotePage.tsx
+      index.ts
+    note-edit/
+      ui/
+        EditNotePage.tsx
+      index.ts
+    note-view/
+      ui/
+        NoteViewPage.tsx
+      index.ts
+    notes/
+      ui/
+        NotesPage.tsx
+      index.ts
+    register/
+      ui/
+        RegisterPage.tsx
+      index.ts
+  shared/
+    api/
+      base.test.ts
+      base.ts
+      index.ts
+    lib/
+      index.ts
+      toast.state.test.ts
+      toast.state.ts
+      use-debounced.test.ts
+      use-debounced.ts
+    ui/
+      index.ts
+      Spinner.tsx
+      Toaster.tsx
+  test-utils/
+    fakeApi.ts
+    renderApp.tsx
+  widgets/
+    header/
+      ui/
+        Header.tsx
+      index.ts
+    note-list/
+      ui/
+        NoteList.tsx
+      index.ts
+  main.tsx
+  setup-test.ts
+.gitignore
+.npmrc
+eslint.config.js
+index.html
+package.json
+playwright.config.ts
+README.md
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="e2e/auth.spec.ts">
+import { test, expect } from "@playwright/test"
+import { alice, login, mockApi } from "./helpers"
+
+test.beforeEach(async ({ page }) => {
+  await mockApi(page)
+})
+
+test("existing user can log in and log out", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("link", { name: "Войти" }).click()
+  await expect(page.getByRole("heading", { name: "Вход" })).toBeVisible()
+
+  await login(page)
+
+  await expect(page.getByText(`Signed as: ${alice.email}`)).toBeVisible()
+  await expect(page.getByText("Заметок не найдено")).toBeVisible()
+
+  await page.getByRole("button", { name: "Выйти из профиля" }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test("wrong password shows an error", async ({ page }) => {
+  await page.goto("/login")
+  await page.getByPlaceholder("Email").fill(alice.email)
+  await page.getByPlaceholder("Пароль").fill("nope")
+  await page.getByRole("heading", { name: "Вход" }).click()
+  await page.getByRole("button", { name: "Войти" }).click()
+
+  await expect(page.getByText("Неверный email или пароль")).toBeVisible()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test("guest is redirected from notes to login", async ({ page }) => {
+  await page.goto("/notes")
+
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test("new user can register", async ({ page }) => {
+  await page.goto("/register")
+  await page.getByPlaceholder("Email").fill("carol@mail.com")
+  await page.getByPlaceholder("Пароль (минимум 8 символов)").fill("longenough")
+  await page.getByPlaceholder("Повторите пароль").fill("longenough")
+  await page.getByRole("heading", { name: "Регистрация" }).click()
+
+  await page.getByRole("button", { name: "Зарегистрироваться" }).click()
+
+  await expect(page).toHaveURL(/\/notes$/)
+  await expect(page.getByText("Signed as: carol@mail.com")).toBeVisible()
+})
+
+test("taken email cannot be registered", async ({ page }) => {
+  await page.goto("/register")
+  await page.getByPlaceholder("Email").fill(alice.email)
+  await page.getByPlaceholder("Пароль (минимум 8 символов)").fill("longenough")
+  await page.getByRole("heading", { name: "Регистрация" }).click()
+
+  await expect(page.getByText("Почта занята")).toBeVisible()
+})
+
+test("unknown page shows 404", async ({ page }) => {
+  await page.goto("/definitely-missing")
+
+  await expect(page.getByText("Страница не найдена")).toBeVisible()
+})
+</file>
+
+<file path="e2e/helpers.ts">
+import { expect, type Page, type Route } from "@playwright/test"
+
+export const API = "http://localhost:3000"
+
+export interface User {
+  id: string
+  email: string
+  password: string
+}
+
+export interface NoteDTO {
+  id: string
+  authorId: string
+  title: string
+  content: string
+  createdAt: string
+  hidden: boolean
+  tags: string[]
+}
+
+export const alice: User = {
+  id: "u1",
+  email: "alice@mail.com",
+  password: "password1",
+}
+
+const fulfill = (route: Route, body: unknown, status = 200) =>
+  route.fulfill({
+    status,
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify(body),
+  })
+
+/**
+ * Replaces json-server with an in-memory backend so the browser tests are
+ * deterministic and never touch db.json.
+ */
+export async function mockApi(
+  page: Page,
+  initial: { users?: User[]; notes?: NoteDTO[] } = {},
+) {
+  const db = {
+    users: initial.users ?? [alice],
+    notes: initial.notes ?? [],
+  }
+  let counter = 0
+
+  await page.route(`${API}/**`, async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const method = request.method()
+    const [, resource, id] = url.pathname.split("/")
+
+    if (method === "OPTIONS") {
+      return route.fulfill({
+        status: 204,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET,POST,PATCH,DELETE",
+          "access-control-allow-headers": "content-type",
+        },
+      })
+    }
+
+    if (resource === "users") {
+      if (method === "POST") {
+        const user = { id: `user-${++counter}`, ...request.postDataJSON() }
+        db.users.push(user)
+        return fulfill(route, user, 201)
+      }
+      const email = url.searchParams.get("email")
+      return fulfill(
+        route,
+        db.users.filter((u) => !email || u.email === email),
+      )
+    }
+
+    if (id) {
+      const index = db.notes.findIndex((n) => n.id === id)
+      if (index === -1) return fulfill(route, {}, 404)
+      if (method === "PATCH") {
+        db.notes[index] = { ...db.notes[index], ...request.postDataJSON() }
+      }
+      if (method === "DELETE") return fulfill(route, db.notes.splice(index, 1)[0])
+      return fulfill(route, db.notes[index])
+    }
+
+    if (method === "POST") {
+      const note = { id: `note-${++counter}`, ...request.postDataJSON() }
+      db.notes.push(note)
+      return fulfill(route, note, 201)
+    }
+
+    const sorted = db.notes
+      .filter((n) => n.authorId === url.searchParams.get("authorId"))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    const perPage = Number(url.searchParams.get("_per_page") ?? 10)
+    const pageNo = Number(url.searchParams.get("_page") ?? 1)
+    const pages = Math.max(1, Math.ceil(sorted.length / perPage))
+    return fulfill(route, {
+      data: sorted.slice((pageNo - 1) * perPage, pageNo * perPage),
+      first: 1,
+      last: pages,
+      prev: pageNo > 1 ? pageNo - 1 : null,
+      next: pageNo < pages ? pageNo + 1 : null,
+      items: sorted.length,
+      pages,
+    })
+  })
+
+  return db
+}
+
+export async function login(page: Page, user: User = alice) {
+  await page.goto("/login")
+  await page.getByPlaceholder("Email").fill(user.email)
+  await page.getByPlaceholder("Пароль").fill(user.password)
+  await page.getByRole("heading", { name: "Вход" }).click()
+  await page.getByRole("button", { name: "Войти" }).click()
+  await expect(page).toHaveURL(/\/notes$/)
+}
+</file>
+
+<file path="e2e/notes.spec.ts">
+import { test, expect } from "@playwright/test"
+import { alice, login, mockApi, type NoteDTO } from "./helpers"
+
+const note = (n: number, extra: Partial<NoteDTO> = {}): NoteDTO => ({
+  id: `n${n}`,
+  authorId: alice.id,
+  title: `Note ${n}`,
+  content: `content ${n}`,
+  createdAt: `2026-01-0${n}T10:00:00.000Z`,
+  hidden: false,
+  tags: [],
+  ...extra,
+})
+
+test("user can create, edit and delete a note", async ({ page }) => {
+  const db = await mockApi(page)
+  await login(page)
+
+  await page.getByRole("link", { name: "Создать заметку" }).click()
+  await page.getByPlaceholder("Add title").fill("Trip")
+  await page.getByPlaceholder("Add content").fill("pack bags")
+  await page.getByPlaceholder("Add tags").fill("travel, fun")
+  await page.getByRole("heading", { name: "Создать заметку" }).click()
+  await page.getByRole("button", { name: "Сохранить" }).click()
+
+  await expect(page.getByRole("link", { name: "Trip" })).toBeVisible()
+  await expect(page.getByText('Заметка "Trip" создана')).toBeVisible()
+  expect(db.notes[0]).toMatchObject({ title: "Trip", tags: ["travel", "fun"] })
+
+  await page.getByRole("link", { name: "Редактировать" }).click()
+  await page.getByPlaceholder("Add title").fill("Trip 2")
+  await page.getByRole("heading", { name: "Редактировать заметку" }).click()
+  await page.getByRole("button", { name: "Сохранить" }).click()
+
+  await expect(page.getByRole("heading", { name: "Trip 2" })).toBeVisible()
+
+  page.once("dialog", (dialog) => dialog.accept())
+  await page.getByRole("button", { name: "Удалить" }).click()
+
+  await expect(page).toHaveURL(/\/notes$/)
+  await expect(page.getByText("Заметок не найдено")).toBeVisible()
+  expect(db.notes).toHaveLength(0)
+})
+
+test("invalid note cannot be saved", async ({ page }) => {
+  await mockApi(page)
+  await login(page)
+
+  await page.goto("/notes/new")
+  await page.getByPlaceholder("Add title").fill("   ")
+  await page.getByPlaceholder("Add title").blur()
+
+  await expect(page.getByText("Title is required")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Сохранить" })).toBeDisabled()
+})
+
+test("long lists are paginated with a load-more button", async ({ page }) => {
+  await mockApi(page, { notes: [note(1), note(2), note(3)] })
+  await login(page)
+
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Note 3",
+    "Note 2",
+  ])
+
+  await page.getByRole("button", { name: "Показать ещё" }).click()
+
+  await expect(page.getByRole("link", { name: "Note 1" })).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Показать ещё" }),
+  ).toHaveCount(0)
+})
+
+test("favorite star persists after reload", async ({ page }) => {
+  await mockApi(page, { notes: [note(1)] })
+  await login(page)
+
+  await page.getByRole("button", { name: "Добавить в избранное" }).click()
+  await expect(
+    page.getByText('Заметка "Note 1" добавлена в избранное'),
+  ).toBeVisible()
+
+  await page.reload()
+
+  await expect(
+    page.getByRole("button", { name: "Убрать из избранного" }),
+  ).toBeVisible()
+})
+
+test("theme choice is kept between visits", async ({ page }) => {
+  await mockApi(page)
+  await page.goto("/")
+
+  await page.getByRole("button", { name: "Переключить тему" }).click()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+
+  await page.reload()
+
+  await expect(page.locator("html")).toHaveClass(/dark/)
+})
+</file>
+
+<file path="src/app/providers/QueryProvider.tsx">
+import type { ReactNode } from "react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
+
+const queryClient = new QueryClient()
+
+interface Props {
+  children: ReactNode
+}
+
+export default function QueryProvider({ children }: Props) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
+  )
+}
+</file>
+
+<file path="src/app/router/index.tsx">
+import { createBrowserRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
+import { HomePage } from "@/pages/home"
+import { LoginPage } from "@/pages/login"
+import { RegisterPage } from "@/pages/register"
+import { NotesPage } from "@/pages/notes"
+import { CreateNotePage } from "@/pages/note-create"
+import { NoteViewPage } from "@/pages/note-view"
+import { EditNotePage } from "@/pages/note-edit"
+import { NotFoundPage } from "@/pages/not-found"
+import ProtectedLayout from "./Layout"
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <HomePage />,
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
+  },
+  {
+    path: "/register",
+    element: <RegisterPage />,
+  },
+  {
+    element: <ProtectedLayout />,
+    children: [
+      {
+        path: "/notes",
+        element: <NotesPage />,
+      },
+      {
+        path: "/notes/new",
+        element: <CreateNotePage />,
+      },
+      {
+        path: "/notes/:id",
+        element: <NoteViewPage />,
+      },
+      {
+        path: "/notes/:id/edit",
+        element: <EditNotePage />,
+      },
+    ],
+  },
+  {
+    path: "*",
+    element: <NotFoundPage />,
+  },
+])
+
+export default function AppRouter() {
+  return <RouterProvider router={router} />
+}
+</file>
+
+<file path="src/app/router/Layout.tsx">
+import { Navigate, Outlet } from "react-router"
+import { useAuthStore } from "@/entities/user"
+import { Header } from "@/widgets/header"
+
+export default function ProtectedLayout() {
+  const user = useAuthStore((s) => s.user)
+
+  if (!user) {
+    return <Navigate to="/login" />
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header />
+
+      <main className="max-w-3xl mx-auto px-6 py-8">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
+</file>
+
+<file path="src/app/styles/main.css">
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-gray-200);
+  }
+
+  .dark *,
+  .dark ::after,
+  .dark ::before {
+    border-color: var(--color-gray-700);
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100;
+  }
+}
+</file>
+
+<file path="src/app/App.tsx">
+import { useEffect } from "react"
+import { ThemeToggle, useThemeStore } from "@/features/theme-toggle"
+import { Toaster } from "@/shared/ui"
+import QueryProvider from "./providers/QueryProvider"
+import AppRouter from "./router"
+
+export default function App() {
+  const theme = useThemeStore((s) => s.theme)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
+  }, [theme])
+
+  return (
+    <QueryProvider>
+      <AppRouter />
+      <ThemeToggle />
+      <Toaster />
+    </QueryProvider>
+  )
+}
+</file>
+
+<file path="src/app/index.ts">
+export { default } from "./App"
+</file>
+
+<file path="src/entities/note/api/noteAPI.requests.test.ts">
+import { afterEach, describe, expect, test, vi } from "vitest"
+import {
+  createNote,
+  deleteNote,
+  fetchNote,
+  fetchTags,
+  updateNote,
+} from "./noteAPI"
+
+const stubFetch = (body: unknown, status = 200) => {
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: status < 400,
+    status,
+    json: async () => body,
+  })
+  vi.stubGlobal("fetch", fetchMock)
+  return fetchMock
+}
+
+const signal = new AbortController().signal
+const note = {
+  authorId: "1",
+  title: "A",
+  content: "",
+  createdAt: new Date(),
+  hidden: false,
+  tags: [],
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe("fetchNote", () => {
+  test("maps note from server", async () => {
+    stubFetch({ ...note, id: "1", createdAt: "2026-01-01T00:00:00.000Z" })
+
+    const result = await fetchNote({ signal, id: "1" })
+
+    expect(result?.createdAt).toBeInstanceOf(Date)
+  })
+
+  test("returns null on 404", async () => {
+    stubFetch({}, 404)
+
+    await expect(fetchNote({ signal, id: "1" })).resolves.toBeNull()
+  })
+
+  test("throws on other errors", async () => {
+    stubFetch({}, 500)
+
+    await expect(fetchNote({ signal, id: "1" })).rejects.toThrow()
+  })
+})
+
+test("fetchTags returns unique tags", async () => {
+  stubFetch([{ tags: ["a", "b"] }, { tags: ["b"] }])
+
+  await expect(fetchTags({ signal, authorId: "1" })).resolves.toEqual([
+    "a",
+    "b",
+  ])
+})
+
+test.each([
+  ["POST", "/notes", () => createNote(note)],
+  ["PATCH", "/notes/1", () => updateNote({ id: "1", note })],
+  ["DELETE", "/notes/1", () => deleteNote("1")],
+])("sends %s %s", async (method, path, request) => {
+  const fetchMock = stubFetch({})
+
+  await request()
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    `http://localhost:3000${path}`,
+    expect.objectContaining({ method }),
+  )
+})
+</file>
+
+<file path="src/entities/note/api/noteAPI.test.ts">
+import { afterEach, describe, expect, test, vitest } from "vitest"
+import { fetchNotes } from "./noteAPI"
+import { mapNoteFromDTO } from "../lib/mapNoteFromDTO"
+import type { NoteDTO } from "../model/types"
+import type { User } from "@/entities/user"
+
+describe("fetchNotes", () => {
+  afterEach(() => {
+    vitest.unstubAllGlobals()
+  })
+
+  test("returns valid notes", async () => {
+    const noteDTO = getMockNoteDTO()
+    const user = getMockUser()
+
+    vitest.stubGlobal("fetch", async (url: string) => {
+      expect(new URL(url).pathname).toBe("/notes")
+      return {
+        json: async () => ({
+          first: 1,
+          last: 1,
+          next: null,
+          prev: null,
+          items: 1,
+          pages: 1,
+          data: [noteDTO],
+        }),
+      }
+    })
+
+    const page = await fetchNotes({
+      signal: new AbortController().signal,
+      filters: new URLSearchParams(),
+      page: 1,
+      user,
+    })
+
+    expect(page.first).toBe(1)
+    expect(page.last).toBe(1)
+    expect(page.next).toBeNull()
+    expect(page.prev).toBeNull()
+    expect(page.items).toBe(1)
+    expect(page.pages).toBe(1)
+    expect(page.data).toEqual([mapNoteFromDTO(noteDTO)])
+  })
+})
+
+function getMockUser(): User {
+  return {
+    id: "1",
+    email: "test@test.com",
+    password: "test",
+  }
+}
+
+function getMockNoteDTO(): NoteDTO {
+  return {
+    id: "1",
+    title: "Test Note",
+    content: "Test Content",
+    createdAt: new Date().toISOString(),
+    authorId: "1",
+    hidden: false,
+    tags: [],
+  }
+}
+</file>
+
+<file path="src/entities/note/lib/mapNoteFromDTO.test.ts">
+import { expect, test } from "vitest"
+import { mapNoteFromDTO } from "./mapNoteFromDTO"
+import type { NoteDTO } from "../model/types"
+
+test("maps dto to note", () => {
+  const now = new Date()
+  const noteDTO: NoteDTO = {
+    id: "1",
+    authorId: "1",
+    title: "Test Title",
+    content: "Test Content",
+    createdAt: now.toISOString(),
+    hidden: false,
+    tags: ["1", "2"],
+  }
+
+  const note = mapNoteFromDTO(noteDTO)
+
+  expect(note.id).toBe(noteDTO.id)
+  expect(note.authorId).toBe(noteDTO.authorId)
+  expect(note.title).toBe(noteDTO.title)
+  expect(note.content).toBe(noteDTO.content)
+  expect(note.createdAt.getTime()).toBe(now.getTime())
+  expect(note.hidden).toBe(noteDTO.hidden)
+  expect(note.tags).toEqual(noteDTO.tags)
+})
+</file>
+
+<file path="src/entities/note/lib/mapNoteFromDTO.ts">
+import type { Note, NoteDTO } from "../model//types"
+
+export function mapNoteFromDTO(note: NoteDTO): Note {
+  return {
+    id: note.id,
+    authorId: note.authorId,
+    title: note.title,
+    content: note.content,
+    createdAt: new Date(note.createdAt),
+    hidden: note.hidden,
+    tags: note.tags,
+  }
+}
+</file>
+
+<file path="src/entities/note/model/queries.test.ts">
+import { beforeEach, describe, expect, test } from "vitest"
+import { QueryClient } from "@tanstack/react-query"
+import {
+  changeNotes,
+  findTitle,
+  refreshNotes,
+  restorePreviousNotes,
+  savePreviousNotes,
+  type NotesCache,
+} from "./queries"
+import type { Note } from "./types"
+
+const note: Note = {
+  id: "1",
+  authorId: "1",
+  title: "First",
+  content: "",
+  createdAt: new Date(),
+  hidden: false,
+  tags: [],
+}
+const key = ["notes", "1", ""]
+
+describe("notes cache helpers", () => {
+  let client: QueryClient
+
+  const titles = () =>
+    client
+      .getQueryData<NotesCache>(key)!
+      .pages.flatMap((page) => page.data)
+      .map((n) => n.title)
+
+  beforeEach(() => {
+    client = new QueryClient()
+    client.setQueryData(key, { pages: [{ data: [note] }], pageParams: [1] })
+  })
+
+  test("changeNotes applies function to every page", () => {
+    changeNotes(client, (notes) => notes.map((n) => ({ ...n, title: "New" })))
+
+    expect(titles()).toEqual(["New"])
+  })
+
+  test("restorePreviousNotes rolls changes back", () => {
+    const previous = savePreviousNotes(client)
+    changeNotes(client, () => [])
+
+    restorePreviousNotes(client, previous)
+
+    expect(titles()).toEqual(["First"])
+  })
+
+  test("findTitle looks in lists", () => {
+    expect(findTitle(client, "1")).toBe("First")
+  })
+
+  test("findTitle looks in a single note cache", () => {
+    client.setQueryData(["note", "2"], { ...note, id: "2", title: "Second" })
+
+    expect(findTitle(client, "2")).toBe("Second")
+  })
+
+  test("findTitle returns empty string for unknown id", () => {
+    expect(findTitle(client, "404")).toBe("")
+  })
+
+  test("refreshNotes invalidates notes and tags", () => {
+    client.setQueryData(["tags", "1"], [])
+
+    refreshNotes(client)
+
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true)
+    expect(client.getQueryState(["tags", "1"])?.isInvalidated).toBe(true)
+  })
+})
+</file>
+
+<file path="src/entities/note/model/queries.ts">
+import type { InfiniteData, QueryClient } from "@tanstack/react-query"
+import type { NotesPage } from "../api/noteAPI"
+import type { Note } from "./types"
+
+export type NotesCache = InfiniteData<NotesPage>
+
+export function savePreviousNotes(queryClient: QueryClient) {
+  return queryClient.getQueriesData<NotesCache>({ queryKey: ["notes"] })
+}
+
+export function restorePreviousNotes(
+  queryClient: QueryClient,
+  previousNotes: ReturnType<typeof savePreviousNotes>,
+) {
+  previousNotes.forEach(([key, data]) => queryClient.setQueryData(key, data))
+}
+
+export function changeNotes(
+  queryClient: QueryClient,
+  fn: (notes: Note[]) => Note[],
+) {
+  queryClient.setQueriesData<NotesCache>(
+    { queryKey: ["notes"] },
+    (old) =>
+      old && {
+        ...old,
+        pages: old.pages.map((page) => ({ ...page, data: fn(page.data) })),
+      },
+  )
+}
+
+export function findTitle(queryClient: QueryClient, id: string) {
+  const lists = queryClient.getQueriesData<NotesCache>({ queryKey: ["notes"] })
+  for (const [, data] of lists) {
+    const note = data?.pages
+      .flatMap((page) => page.data)
+      .find((n) => n.id === id)
+    if (note) return note.title
+  }
+  return queryClient.getQueryData<Note | null>(["note", id])?.title ?? ""
+}
+
+export function refreshNotes(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: ["notes"] })
+  queryClient.invalidateQueries({ queryKey: ["tags"] })
+}
+</file>
+
+<file path="src/entities/note/ui/NoteCard.test.tsx">
+import { expect, test } from "vitest"
+import { render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
+import NoteCard from "./NoteCard"
+
+const note = {
+  id: "1",
+  authorId: "1",
+  title: "Title",
+  content: "Content",
+  createdAt: new Date(),
+  hidden: true,
+  tags: ["a", "b"],
+}
+
+test("renders note with link to it", () => {
+  render(
+    <MemoryRouter>
+      <NoteCard note={note} headerButton={null} footerButtons={null} />
+    </MemoryRouter>,
+  )
+
+  expect(screen.getByRole("link", { name: "Title" })).toHaveAttribute(
+    "href",
+    "/notes/1",
+  )
+  expect(screen.getByText("Content")).toBeInTheDocument()
+  expect(screen.getByText("a, b")).toBeInTheDocument()
+  expect(screen.getByText("Hidden")).toBeInTheDocument()
+})
+</file>
+
+<file path="src/entities/note/ui/NoteCard.tsx">
+import type { ReactNode } from "react"
+import { Link } from "react-router"
+import type { Note } from "../model/types"
+
+interface Props {
+  note: Note
+  headerButton: ReactNode
+  footerButtons: ReactNode
+}
+
+export default function NoteCard({ note, headerButton, footerButtons }: Props) {
+  return (
+    <div className="bg-white dark:bg-gray-800 border rounded-lg p-5">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-lg font-semibold">
+          <Link to={`/notes/${note.id}`}>{note.title}</Link>
+        </h2>
+        {headerButton}
+      </div>
+
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        {note.createdAt.toLocaleDateString()}
+      </p>
+
+      <p className="mt-2">{note.content}</p>
+
+      <p className="text-sm text-violet-600 dark:text-violet-400 mt-2">
+        {note.tags.join(", ")}
+      </p>
+
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        {note.hidden ? "Hidden" : "Visible"}
+      </p>
+
+      {footerButtons && (
+        <div className="flex justify-end gap-4 text-sm mt-3">
+          {footerButtons}
+        </div>
+      )}
+    </div>
+  )
+}
+</file>
+
+<file path="src/entities/note/ui/NoteForm.test.tsx">
+import { expect, test, vi } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import NoteForm from "./NoteForm"
+
+test("submits trimmed values and splits tags", async () => {
+  const onSubmit = vi.fn()
+  render(<NoteForm onSubmit={onSubmit} onCancel={() => {}} />)
+
+  await userEvent.type(screen.getByPlaceholderText("Add title"), "  Title ")
+  await userEvent.type(screen.getByPlaceholderText("Add tags"), "a, b,,")
+  await userEvent.tab()
+  await userEvent.click(screen.getByRole("button", { name: "Сохранить" }))
+
+  await waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith({
+      title: "Title",
+      content: "",
+      hidden: false,
+      tags: ["a", "b"],
+    }),
+  )
+})
+
+test("shows error for more than 5 tags", async () => {
+  render(<NoteForm onSubmit={() => {}} onCancel={() => {}} />)
+
+  await userEvent.type(screen.getByPlaceholderText("Add tags"), "1,2,3,4,5,6")
+  await userEvent.tab()
+
+  expect(
+    await screen.findByText("You can only add up to 5 tags"),
+  ).toBeInTheDocument()
+})
+</file>
+
+<file path="src/entities/note/ui/NoteForm.tsx">
+import { useForm, type SubmitHandler } from "react-hook-form"
+import type { Note } from "../model/types"
+
+export type NoteFormData = Omit<Note, "id" | "authorId" | "createdAt">
+
+interface Props {
+  onSubmit: (data: NoteFormData) => void
+  onCancel: () => void
+  editingNote?: Note
+}
+
+type NoteFormValues = {
+  title: string
+  content: string
+  hidden: boolean
+  tags: string
+}
+
+export default function NoteForm({ onSubmit, onCancel, editingNote }: Props) {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isValid },
+  } = useForm<NoteFormValues>({
+    mode: "onBlur",
+    defaultValues: {
+      title: editingNote?.title || "",
+      content: editingNote?.content || "",
+      hidden: editingNote?.hidden || false,
+      tags: editingNote?.tags.join(",") || "",
+    },
+  })
+
+  const handleFormSubmit: SubmitHandler<NoteFormValues> = (data) => {
+    onSubmit({
+      title: data.title.trim(),
+      content: data.content.trim(),
+      hidden: data.hidden,
+      tags: data.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => !!tag),
+    })
+    reset()
+  }
+
+  return (
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+      <div>
+        <input
+          type="text"
+          placeholder="Add title"
+          className="w-full border rounded-lg p-2 bg-white dark:bg-gray-800"
+          {...register("title", {
+            validate: (value) => {
+              return value.trim().length > 0 ? true : "Title is required"
+            },
+          })}
+        />
+        {errors.title && (
+          <p className="text-sm text-red-500">{errors.title.message}</p>
+        )}
+      </div>
+
+      <textarea
+        rows={6}
+        placeholder="Add content"
+        className="w-full border rounded-lg p-2 bg-white dark:bg-gray-800"
+        {...register("content")}
+      />
+
+      <div>
+        <input
+          type="text"
+          placeholder="Add tags"
+          className="w-full border rounded-lg p-2 bg-white dark:bg-gray-800"
+          {...register("tags", {
+            validate: (value) => {
+              const tags = value
+                .split(",")
+                .map((tag) => tag.trim())
+                .filter((tag) => !!tag)
+              return tags.length > 5 ? "You can only add up to 5 tags" : true
+            },
+          })}
+        />
+        {errors.tags && (
+          <p className="text-sm text-red-500">{errors.tags.message}</p>
+        )}
+      </div>
+
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" {...register("hidden")} />
+        Hidden
+      </label>
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="flex-1 bg-white dark:bg-gray-800 border rounded-lg py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+        >
+          Отмена
+        </button>
+        <button
+          type="submit"
+          disabled={!isValid}
+          className="flex-1 bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
+        >
+          Сохранить
+        </button>
+      </div>
+    </form>
+  )
+}
+</file>
+
+<file path="src/entities/user/api/userAPI.test.ts">
+import { afterEach, describe, expect, test, vi } from "vitest"
+import { emailExists, login, registerUser } from "./userAPI"
+
+const user = { id: "1", email: "test@test.com", password: "12345678" }
+
+const stubFetch = (body: unknown) => {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue({ ok: true, json: async () => body })
+  vi.stubGlobal("fetch", fetchMock)
+  return fetchMock
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe("login", () => {
+  test("returns user with matching password", async () => {
+    stubFetch([user])
+
+    await expect(login(user)).resolves.toEqual(user)
+  })
+
+  test("throws on wrong password", async () => {
+    stubFetch([user])
+
+    await expect(login({ ...user, password: "wrong" })).rejects.toThrow(
+      "Неверный email или пароль",
+    )
+  })
+})
+
+test.each([
+  [[user], true],
+  [[], false],
+])("emailExists for %j is %s", async (users, expected) => {
+  stubFetch(users)
+
+  await expect(emailExists(user.email)).resolves.toBe(expected)
+})
+
+test("registerUser posts email and password", async () => {
+  const fetchMock = stubFetch(user)
+
+  await registerUser({ email: user.email, password: user.password })
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    "http://localhost:3000/users",
+    expect.objectContaining({ method: "POST" }),
+  )
+})
+</file>
+
+<file path="src/entities/user/model/auth.state.test.ts">
+import { expect, test } from "vitest"
+import { useAuthStore } from "./auth.state"
+
+test("saves user on login and clears on logout", () => {
+  const user = { id: "1", email: "test@test.com", password: "test" }
+
+  useAuthStore.getState().login(user)
+  expect(useAuthStore.getState().user).toEqual(user)
+
+  useAuthStore.getState().logout()
+  expect(useAuthStore.getState().user).toBeNull()
+})
+</file>
+
+<file path="src/entities/user/model/auth.state.ts">
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+import type { User } from "./types"
+
+interface AuthState {
+  user: User | null
+  login: (user: User) => void
+  logout: () => void
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      login: (user) => set({ user }),
+      logout: () => set({ user: null }),
+    }),
+    {
+      name: "auth",
+    },
+  ),
+)
+</file>
+
+<file path="src/entities/user/model/types.ts">
+export interface User {
+  id: string
+  email: string
+  password: string
+}
+</file>
+
+<file path="src/entities/user/index.ts">
+export type { User } from "./model/types"
+export { useAuthStore } from "./model/auth.state"
+export { login, emailExists, registerUser } from "./api/userAPI"
+</file>
+
+<file path="src/features/auth/ui/LoginForm.tsx">
+import { useForm } from "react-hook-form"
+import { useMutation } from "@tanstack/react-query"
+import { login, useAuthStore } from "@/entities/user"
+
+interface Props {
+  onLoggedIn: () => void
+}
+
+type LoginFormValues = {
+  email: string
+  password: string
+}
+
+export default function LoginForm({ onLoggedIn }: Props) {
+  const saveUser = useAuthStore((s) => s.login)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { isValid },
+  } = useForm<LoginFormValues>({
+    mode: "onBlur",
+  })
+
+  const loginMutation = useMutation({
+    mutationFn: login,
+    onSuccess: (loggedUser) => {
+      saveUser(loggedUser)
+      onLoggedIn()
+    },
+  })
+
+  const handleLogin = (data: LoginFormValues) => {
+    loginMutation.mutate(data)
+  }
+
+  return (
+    <form onSubmit={handleSubmit(handleLogin)} className="space-y-4">
+      <input
+        type="text"
+        placeholder="Email"
+        className="w-full border rounded-lg p-2"
+        {...register("email", { required: true })}
+      />
+      <input
+        type="password"
+        placeholder="Пароль"
+        className="w-full border rounded-lg p-2"
+        {...register("password", { required: true })}
+      />
+
+      {loginMutation.isError && (
+        <p className="text-sm text-red-500">{loginMutation.error.message}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={!isValid || loginMutation.isPending}
+        className="w-full bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
+      >
+        {loginMutation.isPending ? "Входим..." : "Войти"}
+      </button>
+    </form>
+  )
+}
+</file>
+
+<file path="src/features/auth/ui/RegisterForm.tsx">
+import { useForm } from "react-hook-form"
+import { useMutation } from "@tanstack/react-query"
+import { emailExists, registerUser, useAuthStore } from "@/entities/user"
+
+interface Props {
+  onRegistered: () => void
+}
+
+type RegisterFormValues = {
+  email: string
+  password: string
+  confirmPassword: string
+}
+
+export default function RegisterForm({ onRegistered }: Props) {
+  const saveUser = useAuthStore((s) => s.login)
+
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { isValid, errors },
+  } = useForm<RegisterFormValues>({
+    mode: "onBlur",
+  })
+
+  const registerMutation = useMutation({
+    mutationFn: registerUser,
+    onSuccess: (newUser) => {
+      saveUser(newUser)
+      onRegistered()
+    },
+  })
+
+  const checkEmailExists = async (email: string) => {
+    const exists = await emailExists(email)
+    return exists ? "Почта занята" : true
+  }
+
+  const checkPasswordsMatch = (confirmPassword: string) => {
+    if (confirmPassword !== getValues("password")) {
+      return "Пароли не совпадают"
+    }
+    return true
+  }
+
+  const handleRegister = (data: RegisterFormValues) => {
+    registerMutation.mutate({ email: data.email, password: data.password })
+  }
+
+  return (
+    <form onSubmit={handleSubmit(handleRegister)} className="space-y-4">
+      <input
+        type="email"
+        placeholder="Email"
+        className="w-full border rounded-lg p-2"
+        {...register("email", {
+          required: true,
+          validate: checkEmailExists,
+        })}
+      />
+      {errors.email && (
+        <p className="text-sm text-red-500">{errors.email.message}</p>
+      )}
+
+      <input
+        type="password"
+        placeholder="Пароль (минимум 8 символов)"
+        className="w-full border rounded-lg p-2"
+        {...register("password", {
+          required: true,
+          minLength: {
+            value: 8,
+            message: "Пароль должен быть не короче 8 символов",
+          },
+          deps: ["confirmPassword"],
+        })}
+      />
+      {errors.password && (
+        <p className="text-sm text-red-500">{errors.password.message}</p>
+      )}
+
+      <input
+        type="password"
+        placeholder="Повторите пароль"
+        className="w-full border rounded-lg p-2"
+        {...register("confirmPassword", {
+          required: true,
+          validate: checkPasswordsMatch,
+        })}
+      />
+      {errors.confirmPassword && (
+        <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
+      )}
+
+      {registerMutation.isError && (
+        <p className="text-sm text-red-500">{registerMutation.error.message}</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={!isValid || registerMutation.isPending}
+        className="w-full bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700 disabled:opacity-50"
+      >
+        {registerMutation.isPending ? "Регистрируем..." : "Зарегистрироваться"}
+      </button>
+    </form>
+  )
+}
+</file>
+
+<file path="src/features/auth/index.ts">
+export { default as LoginForm } from "./ui/LoginForm"
+export { default as RegisterForm } from "./ui/RegisterForm"
+</file>
+
+<file path="src/features/create-note/model/useCreateNote.ts">
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  createNote,
+  refreshNotes,
+  restorePreviousNotes,
+  savePreviousNotes,
+  type Note,
+  type NotesCache,
+} from "@/entities/note"
+import { useToastStore } from "@/shared/lib"
+
+export function useCreateNote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createNote,
+    onMutate: async (note: Omit<Note, "id">) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] })
+      const previousNotes = savePreviousNotes(queryClient)
+
+      const tempNote: Note = { ...note, id: `temp-${Date.now()}` }
+
+      queryClient.setQueriesData<NotesCache>(
+        { queryKey: ["notes"] },
+        (old) =>
+          old && {
+            ...old,
+            pages: old.pages.map((page, index) =>
+              index === 0 ? { ...page, data: [tempNote, ...page.data] } : page,
+            ),
+          },
+      )
+      return { previousNotes }
+    },
+    onSuccess: (_data, note) => {
+      useToastStore.getState().showToast(`Заметка "${note.title}" создана`)
+    },
+    onError: (_error, _note, context) => {
+      if (context) restorePreviousNotes(queryClient, context.previousNotes)
+    },
+    onSettled: () => refreshNotes(queryClient),
+  })
+}
+</file>
+
+<file path="src/features/create-note/index.ts">
+export { useCreateNote } from "./model/useCreateNote"
+</file>
+
+<file path="src/features/delete-note/model/useDeleteNote.ts">
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  changeNotes,
+  deleteNote,
+  findTitle,
+  refreshNotes,
+  restorePreviousNotes,
+  savePreviousNotes,
+} from "@/entities/note"
+import { useToastStore } from "@/shared/lib"
+
+export function useDeleteNote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deleteNote,
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] })
+      const previousNotes = savePreviousNotes(queryClient)
+      const title = findTitle(queryClient, id)
+
+      changeNotes(queryClient, (notes) => notes.filter((n) => n.id !== id))
+      return { previousNotes, title }
+    },
+    onSuccess: (_data, id, context) => {
+      queryClient.removeQueries({ queryKey: ["note", id] })
+      if (context) {
+        useToastStore.getState().showToast(`Заметка "${context.title}" удалена`)
+      }
+    },
+    onError: (_error, _id, context) => {
+      if (context) restorePreviousNotes(queryClient, context.previousNotes)
+    },
+    onSettled: () => refreshNotes(queryClient),
+  })
+}
+</file>
+
+<file path="src/features/delete-note/index.ts">
+export { useDeleteNote } from "./model/useDeleteNote"
+export { default as DeleteNoteButton } from "./ui/DeleteNoteButton"
+</file>
+
+<file path="src/features/edit-note/model/useUpdateNote.ts">
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  changeNotes,
+  refreshNotes,
+  restorePreviousNotes,
+  savePreviousNotes,
+  updateNote,
+  type Note,
+} from "@/entities/note"
+import { useToastStore } from "@/shared/lib"
+
+export function useUpdateNote() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateNote,
+    onMutate: async ({ id, note }) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] })
+      await queryClient.cancelQueries({ queryKey: ["note", id] })
+
+      const previousNotes = savePreviousNotes(queryClient)
+      const previousNote = queryClient.getQueryData<Note | null>(["note", id])
+
+      changeNotes(queryClient, (notes) =>
+        notes.map((n) => (n.id === id ? { ...n, ...note } : n)),
+      )
+      queryClient.setQueryData<Note | null>(
+        ["note", id],
+        (old) => old && { ...old, ...note },
+      )
+      return { previousNotes, previousNote }
+    },
+    onSuccess: (_data, { note }) => {
+      useToastStore.getState().showToast(`Заметка "${note.title}" обновлена`)
+    },
+    onError: (_error, { id }, context) => {
+      if (!context) return
+      restorePreviousNotes(queryClient, context.previousNotes)
+      queryClient.setQueryData(["note", id], context.previousNote)
+    },
+    onSettled: (_data, _error, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ["note", id] })
+      refreshNotes(queryClient)
+    },
+  })
+}
+</file>
+
+<file path="src/features/edit-note/index.ts">
+export { useUpdateNote } from "./model/useUpdateNote"
+</file>
+
+<file path="src/features/favorite-note/model/favorites.state.test.ts">
+import { beforeEach, expect, test } from "vitest"
+import { useFavoritesStore } from "./favorites.state"
+
+beforeEach(() => useFavoritesStore.setState({ noteIds: [] }))
+
+test("adds note to favorites", () => {
+  useFavoritesStore.getState().toggleFavorite("1")
+
+  expect(useFavoritesStore.getState().noteIds).toEqual(["1"])
+})
+
+test("removes note on second toggle", () => {
+  useFavoritesStore.getState().toggleFavorite("1")
+  useFavoritesStore.getState().toggleFavorite("1")
+
+  expect(useFavoritesStore.getState().noteIds).toEqual([])
+})
+</file>
+
+<file path="src/features/favorite-note/model/favorites.state.ts">
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+
+interface FavoritesState {
+  noteIds: string[]
+  toggleFavorite: (noteId: string) => void
+}
+
+export const useFavoritesStore = create<FavoritesState>()(
+  persist(
+    (set) => ({
+      noteIds: [],
+      toggleFavorite: (noteId: string) =>
+        set((state) => ({
+          noteIds: state.noteIds.includes(noteId)
+            ? state.noteIds.filter((id) => id !== noteId)
+            : [...state.noteIds, noteId],
+        })),
+    }),
+    {
+      name: "favorites",
+    },
+  ),
+)
+</file>
+
+<file path="src/features/favorite-note/ui/FavoriteButton.tsx">
+import type { Note } from "@/entities/note"
+import { useToastStore } from "@/shared/lib"
+import { useFavoritesStore } from "../model/favorites.state"
+
+interface Props {
+  note: Note
+}
+
+export default function FavoriteButton({ note }: Props) {
+  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
+  const isFavorite = useFavoritesStore((state) =>
+    state.noteIds.includes(note.id),
+  )
+  const showToast = useToastStore((s) => s.showToast)
+
+  return (
+    <button
+      type="button"
+      aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+      className={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl transition-colors ${
+        isFavorite
+          ? "bg-amber-100 text-amber-500 hover:bg-amber-200"
+          : "text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-amber-500"
+      }`}
+      onClick={() => {
+        toggleFavorite(note.id)
+        showToast(
+          isFavorite
+            ? `Заметка "${note.title}" удалена из избранного`
+            : `Заметка "${note.title}" добавлена в избранное`,
+        )
+      }}
+    >
+      {isFavorite ? "★" : "☆"}
+    </button>
+  )
+}
+</file>
+
+<file path="src/features/favorite-note/index.ts">
+export { default as FavoriteButton } from "./ui/FavoriteButton"
+export { useFavoritesStore } from "./model/favorites.state"
+</file>
+
+<file path="src/features/note-filter/ui/NoteFilterForm.test.tsx">
+import { describe, expect, test } from "vitest"
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import NoteFilterForm from "./NoteFilterForm"
+
+async function change(initial: string, action: () => Promise<void>) {
+  let result = ""
+  render(
+    <NoteFilterForm
+      filters={new URLSearchParams(initial)}
+      setFilters={(update) => {
+        result = update(new URLSearchParams(initial)).toString()
+      }}
+    />,
+  )
+
+  await action()
+
+  return result
+}
+
+describe("NoteFilterForm", () => {
+  test("sets search", async () => {
+    const result = await change("", () =>
+      userEvent.type(screen.getByRole("textbox"), "a"),
+    )
+
+    expect(result).toBe("search=a")
+  })
+
+  test("removes empty search", async () => {
+    const result = await change("search=a", () =>
+      userEvent.clear(screen.getByRole("textbox")),
+    )
+
+    expect(result).toBe("")
+  })
+
+  test("hides hidden notes", async () => {
+    const result = await change("", () =>
+      userEvent.click(screen.getByLabelText("Show Hidden")),
+    )
+
+    expect(result).toBe("show_hidden=false")
+  })
+
+  test("shows hidden notes again", async () => {
+    const result = await change("show_hidden=false", () =>
+      userEvent.click(screen.getByLabelText("Show Hidden")),
+    )
+
+    expect(result).toBe("")
+  })
+
+  test("sets per_page", async () => {
+    const result = await change("", () =>
+      userEvent.selectOptions(screen.getByLabelText("Per Page:"), "10"),
+    )
+
+    expect(result).toBe("per_page=10")
+  })
+
+  test("sets _sort", async () => {
+    const result = await change("", () =>
+      userEvent.selectOptions(screen.getByLabelText("Sort"), "createdAt"),
+    )
+
+    expect(result).toBe("_sort=createdAt")
+  })
+})
+</file>
+
+<file path="src/features/note-filter/ui/Search.test.tsx">
+import { it, describe, expect, vi } from "vitest"
+import Search from "./Search"
+import { fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+
+describe("Search", () => {
+  it("renders correct placeholder and default value", async () => {
+    render(<Search placeholder="Search" value="test" onChange={() => {}} />)
+
+    expect(screen.getByRole("textbox")).toHaveAttribute("placeholder", "Search")
+
+    expect(screen.getByRole("textbox")).toHaveValue("test")
+  })
+
+  it("updates prop value on input change", async () => {
+    const onChange = vi.fn()
+    render(<Search placeholder="Search" value="test" onChange={onChange} />)
+
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, {
+      target: { value: "test 2  " },
+    })
+
+    expect(input).toHaveValue("test 2  ")
+    expect(onChange).toHaveBeenCalledWith("test 2")
+  })
+
+  it("updates input value on prop value change", async () => {
+    const { rerender } = render(
+      <Search placeholder="Search" value="test" onChange={() => {}} />,
+    )
+
+    const input = screen.getByRole("textbox")
+
+    await userEvent.type(input, " xxx")
+
+    expect(input).toHaveValue("test xxx")
+
+    rerender(
+      <Search placeholder="Search" value="new value" onChange={() => {}} />,
+    )
+
+    expect(input).toHaveValue("new value")
+  })
+})
+</file>
+
+<file path="src/features/note-filter/ui/Search.tsx">
+import { useEffect, useState, type ChangeEvent } from "react"
+
+interface Props {
+  placeholder: string
+  value: string
+  onChange: (value: string) => void
+}
+
+export default function Search({ placeholder, value, onChange }: Props) {
+  const [search, setSearch] = useState(value)
+  const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setSearch(e.target.value)
+    if (e.target.value.trim() !== value.trim()) {
+      onChange(e.target.value.trim())
+    }
+  }
+
+  useEffect(() => {
+    if (search.trim() !== value.trim()) {
+      setSearch(value)
+    }
+  }, [value])
+
+  return (
+    <input
+      className="border rounded-lg p-2 bg-white dark:bg-gray-800"
+      type="text"
+      placeholder={placeholder}
+      value={search}
+      onChange={handleSearchChange}
+    />
+  )
+}
+</file>
+
+<file path="src/features/note-filter/index.ts">
+export { default as NoteFilterForm } from "./ui/NoteFilterForm"
+</file>
+
+<file path="src/features/theme-toggle/model/theme.state.test.ts">
+import { expect, test } from "vitest"
+import { useThemeStore } from "./theme.state"
+
+test("toggles theme there and back", () => {
+  useThemeStore.setState({ theme: "light" })
+
+  useThemeStore.getState().toggleTheme()
+  expect(useThemeStore.getState().theme).toBe("dark")
+
+  useThemeStore.getState().toggleTheme()
+  expect(useThemeStore.getState().theme).toBe("light")
+})
+</file>
+
+<file path="src/features/theme-toggle/model/theme.state.ts">
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+
+type Theme = "light" | "dark"
+
+interface ThemeState {
+  theme: Theme
+  toggleTheme: () => void
+}
+
+export const useThemeStore = create<ThemeState>()(
+  persist(
+    (set) => ({
+      theme: "light",
+      toggleTheme: () =>
+        set((state) => ({ theme: state.theme === "light" ? "dark" : "light" })),
+    }),
+    {
+      name: "theme",
+    },
+  ),
+)
+</file>
+
+<file path="src/features/theme-toggle/ui/ThemeToggle.tsx">
+import { useThemeStore } from "../model/theme.state"
+
+export default function ThemeToggle() {
+  const theme = useThemeStore((s) => s.theme)
+  const toggleTheme = useThemeStore((s) => s.toggleTheme)
+
+  return (
+    <button
+      type="button"
+      aria-label="Переключить тему"
+      onClick={toggleTheme}
+      className="fixed top-4 right-4 z-40 flex size-10 cursor-pointer items-center justify-center rounded-full border bg-white text-lg shadow hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
+    >
+      {theme === "dark" ? "☀️" : "🌙"}
+    </button>
+  )
+}
+</file>
+
+<file path="src/features/theme-toggle/index.ts">
+export { default as ThemeToggle } from "./ui/ThemeToggle"
+export { useThemeStore } from "./model/theme.state"
+</file>
+
+<file path="src/integration/auth.test.tsx">
+import { beforeEach, describe, expect, test } from "vitest"
+import { screen, waitFor } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+beforeEach(() => {
+  installFakeApi()
+})
+
+describe("login flow", () => {
+  test("landing page leads to the login form", async () => {
+    const { events } = await renderApp({ path: "/" })
+
+    await events.click(screen.getByRole("link", { name: "Войти" }))
+
+    expect(screen.getByRole("heading", { name: "Вход" })).toBeInTheDocument()
+  })
+
+  test("existing user logs in and sees own notes", async () => {
+    const { events } = await renderApp({ path: "/login" })
+
+    await events.type(screen.getByPlaceholderText("Email"), alice.email)
+    await events.type(screen.getByPlaceholderText("Пароль"), alice.password)
+    await events.click(screen.getByRole("heading", { name: "Вход" }))
+    await events.click(screen.getByRole("button", { name: "Войти" }))
+
+    expect(await screen.findByText("Books")).toBeInTheDocument()
+    expect(screen.getByText(`Signed as: ${alice.email}`)).toBeInTheDocument()
+    expect(window.location.pathname).toBe("/notes")
+    expect(screen.queryByText("Bob only")).not.toBeInTheDocument()
+  })
+
+  test("wrong password shows an error and keeps the form", async () => {
+    const { events } = await renderApp({ path: "/login" })
+
+    await events.type(screen.getByPlaceholderText("Email"), alice.email)
+    await events.type(screen.getByPlaceholderText("Пароль"), "wrong")
+    await events.click(screen.getByRole("heading", { name: "Вход" }))
+    await events.click(screen.getByRole("button", { name: "Войти" }))
+
+    expect(await screen.findByText("Неверный email или пароль")).toBeVisible()
+    expect(window.location.pathname).toBe("/login")
+  })
+
+  test("submit stays disabled until both fields are filled", async () => {
+    const { events } = await renderApp({ path: "/login" })
+
+    expect(screen.getByRole("button", { name: "Войти" })).toBeDisabled()
+
+    await events.type(screen.getByPlaceholderText("Email"), alice.email)
+    await events.click(screen.getByRole("heading", { name: "Вход" }))
+
+    expect(screen.getByRole("button", { name: "Войти" })).toBeDisabled()
+  })
+
+  test("logged in user is redirected away from login", async () => {
+    await renderApp({ path: "/login", user: alice })
+
+    expect(await screen.findByText("Мои заметки")).toBeInTheDocument()
+    expect(window.location.pathname).toBe("/notes")
+  })
+
+  test("logout returns to the login page", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+
+    await events.click(
+      await screen.findByRole("button", { name: "Выйти из профиля" }),
+    )
+
+    await waitFor(() => expect(window.location.pathname).toBe("/login"))
+    expect(screen.getByRole("heading", { name: "Вход" })).toBeInTheDocument()
+  })
+})
+</file>
+
+<file path="src/integration/favorites-theme.test.tsx">
+import { beforeEach, describe, expect, test } from "vitest"
+import { screen, within } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+beforeEach(() => {
+  installFakeApi()
+})
+
+describe("favorites and theme", () => {
+  test("toggling a star shows a toast and survives reload", async () => {
+    const { events, unmount } = await renderApp({
+      path: "/notes",
+      user: alice,
+    })
+    const card = (await screen.findByText("Books")).closest("div.border")!
+    const star = within(card as HTMLElement).getByRole("button", {
+      name: "Добавить в избранное",
+    })
+
+    await events.click(star)
+
+    expect(
+      await screen.findByText('Заметка "Books" добавлена в избранное'),
+    ).toBeInTheDocument()
+    expect(star).toHaveAccessibleName("Убрать из избранного")
+
+    unmount()
+    await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    expect(
+      screen.getByRole("button", { name: "Убрать из избранного" }),
+    ).toBeInTheDocument()
+  })
+
+  test("theme toggle switches the root class", async () => {
+    const { events } = await renderApp({ path: "/", user: undefined })
+
+    await events.click(screen.getByRole("button", { name: "Переключить тему" }))
+
+    expect(document.documentElement).toHaveClass("dark")
+
+    await events.click(screen.getByRole("button", { name: "Переключить тему" }))
+
+    expect(document.documentElement).not.toHaveClass("dark")
+  })
+})
+</file>
+
+<file path="src/integration/note-create.test.tsx">
+import { beforeEach, describe, expect, test } from "vitest"
+import { screen } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+let api: ReturnType<typeof installFakeApi>
+
+beforeEach(() => {
+  api = installFakeApi()
+})
+
+describe("note creation", () => {
+  test("created note is saved, listed and announced", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+
+    await events.click(
+      await screen.findByRole("link", { name: "Создать заметку" }),
+    )
+    await events.type(screen.getByPlaceholderText("Add title"), "  Trip  ")
+    await events.type(screen.getByPlaceholderText("Add content"), "pack bags")
+    await events.type(screen.getByPlaceholderText("Add tags"), "travel, , fun")
+    await events.click(screen.getByLabelText("Hidden"))
+    await events.click(screen.getByRole("heading", { name: "Создать заметку" }))
+    await events.click(screen.getByRole("button", { name: "Сохранить" }))
+
+    expect(await screen.findByText("Trip")).toBeInTheDocument()
+    expect(window.location.pathname).toBe("/notes")
+    expect(
+      await screen.findByText('Заметка "Trip" создана'),
+    ).toBeInTheDocument()
+    expect(api.db.notes.at(-1)).toMatchObject({
+      authorId: alice.id,
+      title: "Trip",
+      content: "pack bags",
+      tags: ["travel", "fun"],
+      hidden: true,
+    })
+  })
+
+  test("blank title blocks saving", async () => {
+    const { events } = await renderApp({ path: "/notes/new", user: alice })
+
+    await events.type(screen.getByPlaceholderText("Add title"), "   ")
+    await events.click(screen.getByRole("heading", { name: "Создать заметку" }))
+
+    expect(await screen.findByText("Title is required")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Сохранить" })).toBeDisabled()
+  })
+
+  test("more than five tags are rejected", async () => {
+    const { events } = await renderApp({ path: "/notes/new", user: alice })
+
+    await events.type(screen.getByPlaceholderText("Add tags"), "a,b,c,d,e,f")
+    await events.click(screen.getByRole("heading", { name: "Создать заметку" }))
+
+    expect(
+      await screen.findByText("You can only add up to 5 tags"),
+    ).toBeInTheDocument()
+  })
+
+  test("cancel goes back without saving", async () => {
+    const { events } = await renderApp({ path: "/notes/new", user: alice })
+
+    await events.click(screen.getByRole("button", { name: "Отмена" }))
+
+    expect(await screen.findByText("Мои заметки")).toBeInTheDocument()
+    expect(api.db.notes).toHaveLength(5)
+  })
+
+  test("server failure rolls the optimistic note back", async () => {
+    api.failOn("POST /notes")
+    const { events } = await renderApp({ path: "/notes/new", user: alice })
+
+    await events.type(screen.getByPlaceholderText("Add title"), "Doomed")
+    await events.click(screen.getByRole("heading", { name: "Создать заметку" }))
+    await events.click(screen.getByRole("button", { name: "Сохранить" }))
+
+    expect(await screen.findByText("Books")).toBeInTheDocument()
+    expect(screen.queryByText("Doomed")).not.toBeInTheDocument()
+  })
+})
+</file>
+
+<file path="src/integration/note-delete.test.tsx">
+import { beforeEach, describe, expect, test, vi } from "vitest"
+import { screen, waitFor } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+let api: ReturnType<typeof installFakeApi>
+
+beforeEach(() => {
+  api = installFakeApi()
+})
+
+describe("note deletion", () => {
+  test("confirmed delete removes the note from list and server", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true)
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    await events.click(screen.getAllByRole("button", { name: "Удалить" })[0])
+
+    await waitFor(() =>
+      expect(screen.queryByText("Books")).not.toBeInTheDocument(),
+    )
+    expect(await screen.findByText('Заметка "Books" удалена')).toBeVisible()
+    expect(api.db.notes.map((n) => n.id)).not.toContain("n4")
+  })
+
+  test("declined confirmation keeps the note", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false)
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    await events.click(screen.getAllByRole("button", { name: "Удалить" })[0])
+
+    expect(screen.getByText("Books")).toBeInTheDocument()
+    expect(api.db.notes).toHaveLength(5)
+  })
+
+  test("failed delete brings the note back", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true)
+    api.failOn("DELETE /notes")
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    await events.click(screen.getAllByRole("button", { name: "Удалить" })[0])
+
+    await waitFor(() => expect(api.fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/notes/n4"),
+      expect.objectContaining({ method: "DELETE" }),
+    ))
+    expect(await screen.findByText("Books")).toBeInTheDocument()
+  })
+})
+</file>
+
+<file path="src/integration/notes-list.test.tsx">
+import { beforeEach, describe, expect, test } from "vitest"
+import { screen } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+beforeEach(() => {
+  installFakeApi()
+})
+
+const titles = () =>
+  screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)
+
+describe("notes list", () => {
+  test("shows newest notes first, only for the current user", async () => {
+    await renderApp({ path: "/notes", user: alice })
+
+    expect(await screen.findByText("Books")).toBeInTheDocument()
+    expect(titles()).toEqual(["Books", "Secret diary"])
+    expect(screen.queryByText("Bob only")).not.toBeInTheDocument()
+  })
+
+  test("loads more notes on demand", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+
+    await events.click(await screen.findByRole("button", { name: "Показать ещё" }))
+
+    expect(await screen.findByText("Groceries")).toBeInTheDocument()
+    expect(titles()).toEqual(["Books", "Secret diary", "Work plan", "Groceries"])
+    expect(
+      screen.queryByRole("button", { name: "Показать ещё" }),
+    ).not.toBeInTheDocument()
+  })
+
+  test("search narrows the list and is reflected in the url", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    await events.type(screen.getByPlaceholderText("Search"), "milk")
+
+    expect(await screen.findByText("Groceries")).toBeInTheDocument()
+    expect(titles()).toEqual(["Groceries"])
+    expect(window.location.search).toContain("search=milk")
+  })
+
+  test("search without matches shows the empty state", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    await events.type(screen.getByPlaceholderText("Search"), "zzz")
+
+    expect(await screen.findByText("Заметок не найдено")).toBeInTheDocument()
+  })
+
+  test("hidden notes can be filtered out", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Secret diary")
+
+    await events.click(screen.getByLabelText("Show Hidden"))
+
+    expect(await screen.findByText("Work plan")).toBeInTheDocument()
+    expect(titles()).toEqual(["Books", "Work plan"])
+  })
+
+  test("sort order and page size are applied from the controls", async () => {
+    const { events } = await renderApp({ path: "/notes", user: alice })
+    await screen.findByText("Books")
+
+    await events.selectOptions(screen.getByLabelText("Per Page:"), "10")
+    await events.selectOptions(screen.getByLabelText("Sort"), "createdAt")
+
+    await screen.findByText("Groceries")
+    expect(titles()).toEqual(["Groceries", "Work plan", "Secret diary", "Books"])
+  })
+
+  test("filters are restored from the url", async () => {
+    await renderApp({
+      path: "/notes?search=plan&show_hidden=false",
+      user: alice,
+    })
+
+    expect(await screen.findByText("Work plan")).toBeInTheDocument()
+    expect(screen.getByPlaceholderText("Search")).toHaveValue("plan")
+    expect(screen.getByLabelText("Show Hidden")).not.toBeChecked()
+  })
+
+  test("failed request shows an error", async () => {
+    const api = installFakeApi()
+    api.failOn("GET /notes")
+
+    await renderApp({ path: "/notes", user: alice })
+
+    // react-query retries failed requests before surfacing the error
+    expect(
+      await screen.findByText(/Ошибка:/, {}, { timeout: 10_000 }),
+    ).toBeInTheDocument()
+  }, 15_000)
+})
+</file>
+
+<file path="src/integration/register.test.tsx">
+import { beforeEach, describe, expect, test } from "vitest"
+import { screen } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+let api: ReturnType<typeof installFakeApi>
+
+beforeEach(() => {
+  api = installFakeApi()
+})
+
+describe("registration", () => {
+  test("new user registers and lands on empty notes", async () => {
+    const { events } = await renderApp({ path: "/register" })
+
+    await events.type(screen.getByPlaceholderText("Email"), "carol@mail.com")
+    await events.type(
+      screen.getByPlaceholderText("Пароль (минимум 8 символов)"),
+      "longenough",
+    )
+    await events.type(
+      screen.getByPlaceholderText("Повторите пароль"),
+      "longenough",
+    )
+    await events.click(screen.getByRole("heading", { name: "Регистрация" }))
+    await events.click(
+      screen.getByRole("button", { name: "Зарегистрироваться" }),
+    )
+
+    expect(await screen.findByText("Заметок не найдено")).toBeInTheDocument()
+    expect(screen.getByText("Signed as: carol@mail.com")).toBeInTheDocument()
+    expect(api.db.users.at(-1)).toMatchObject({ email: "carol@mail.com" })
+  })
+
+  test("taken email is rejected", async () => {
+    const { events } = await renderApp({ path: "/register" })
+
+    await events.type(screen.getByPlaceholderText("Email"), alice.email)
+    await events.click(screen.getByRole("heading", { name: "Регистрация" }))
+
+    expect(await screen.findByText("Почта занята")).toBeInTheDocument()
+  })
+
+  test("short password is rejected", async () => {
+    const { events } = await renderApp({ path: "/register" })
+
+    await events.type(
+      screen.getByPlaceholderText("Пароль (минимум 8 символов)"),
+      "123",
+    )
+    await events.click(screen.getByRole("heading", { name: "Регистрация" }))
+
+    expect(
+      await screen.findByText("Пароль должен быть не короче 8 символов"),
+    ).toBeInTheDocument()
+  })
+
+  test("different passwords are rejected", async () => {
+    const { events } = await renderApp({ path: "/register" })
+
+    await events.type(
+      screen.getByPlaceholderText("Пароль (минимум 8 символов)"),
+      "longenough",
+    )
+    await events.type(
+      screen.getByPlaceholderText("Повторите пароль"),
+      "different1",
+    )
+    await events.click(screen.getByRole("heading", { name: "Регистрация" }))
+
+    expect(await screen.findByText("Пароли не совпадают")).toBeInTheDocument()
+  })
+
+  test("logged in user is redirected away from register", async () => {
+    await renderApp({ path: "/register", user: alice })
+
+    expect(await screen.findByText("Мои заметки")).toBeInTheDocument()
+  })
+})
+</file>
+
+<file path="src/integration/routing.test.tsx">
+import { beforeEach, describe, expect, test } from "vitest"
+import { screen } from "@testing-library/react"
+import { alice, installFakeApi } from "@/test-utils/fakeApi"
+import { renderApp } from "@/test-utils/renderApp"
+
+beforeEach(() => {
+  installFakeApi()
+})
+
+describe("protected routes", () => {
+  test("guest is redirected to login", async () => {
+    await renderApp({ path: "/notes" })
+
+    expect(
+      await screen.findByRole("heading", { name: "Вход" }),
+    ).toBeInTheDocument()
+    expect(window.location.pathname).toBe("/login")
+  })
+
+  test("unknown url renders the 404 page", async () => {
+    const { events } = await renderApp({ path: "/nope", user: alice })
+
+    expect(screen.getByText("Страница не найдена")).toBeInTheDocument()
+
+    await events.click(
+      screen.getByRole("link", { name: "Вернуться к заметкам" }),
+    )
+
+    expect(await screen.findByText("Мои заметки")).toBeInTheDocument()
+  })
+})
+</file>
+
+<file path="src/pages/home/ui/HomePage.tsx">
+import { Link, Navigate } from "react-router"
+import { useAuthStore } from "@/entities/user"
+
+export default function HomePage() {
+  const user = useAuthStore((s) => s.user)
+
+  if (user) {
+    return <Navigate to="/notes" />
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-3">
+      <h1 className="text-5xl font-bold">Notes</h1>
+      <p className="text-gray-500 dark:text-gray-400 mb-6">
+        Заметки для всякого
+      </p>
+
+      <Link
+        className="w-64 text-center bg-violet-600 text-white rounded-lg py-2 hover:bg-violet-700"
+        to="/login"
+      >
+        Войти
+      </Link>
+
+      <Link
+        className="w-64 text-center bg-white dark:bg-gray-800 border rounded-lg py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+        to="/register"
+      >
+        Зарегистрироваться
+      </Link>
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/home/index.ts">
+export { default as HomePage } from "./ui/HomePage"
+</file>
+
+<file path="src/pages/login/ui/LoginPage.tsx">
+import { Link, Navigate, useNavigate } from "react-router"
+import { useAuthStore } from "@/entities/user"
+import { LoginForm } from "@/features/auth"
+
+export default function LoginPage() {
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+
+  if (user) {
+    return <Navigate to="/notes" />
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white dark:bg-gray-800 border rounded-lg p-8">
+        <h1 className="text-2xl font-bold">Вход</h1>
+        <p className="text-gray-500 dark:text-gray-400 mb-6">
+          Войдите в свой аккаунт
+        </p>
+
+        <LoginForm onLoggedIn={() => navigate("/notes")} />
+
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-4 text-center">
+          Нет аккаунта?{" "}
+          <Link to="/register" className="text-violet-600 dark:text-violet-400">
+            Зарегистрируйтесь
+          </Link>
+        </p>
+      </div>
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/login/index.ts">
+export { default as LoginPage } from "./ui/LoginPage"
+</file>
+
+<file path="src/pages/not-found/ui/NotFoundPage.tsx">
+import { Link } from "react-router"
+
+export default function NotFoundPage() {
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-2">
+      <h1 className="text-6xl font-bold">404</h1>
+      <h2 className="text-xl">Страница не найдена</h2>
+      <p className="text-gray-500 dark:text-gray-400 mb-4">
+        К сожалению, такой страницы не существует.
+      </p>
+      <Link
+        to="/notes"
+        className="bg-violet-600 text-white rounded-lg px-4 py-2 hover:bg-violet-700"
+      >
+        Вернуться к заметкам
+      </Link>
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/not-found/index.ts">
+export { default as NotFoundPage } from "./ui/NotFoundPage"
+</file>
+
+<file path="src/pages/note-create/ui/CreateNotePage.tsx">
+import { useNavigate } from "react-router"
+import { NoteForm, type NoteFormData } from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
+import { useCreateNote } from "@/features/create-note"
+
+export default function CreateNotePage() {
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const createMutation = useCreateNote()
+
+  function handleSubmit(data: NoteFormData) {
+    createMutation.mutate({
+      ...data,
+      authorId: user!.id,
+      createdAt: new Date(),
+    })
+    navigate("/notes")
+  }
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-6">Создать заметку</h1>
+      <NoteForm onSubmit={handleSubmit} onCancel={() => navigate("/notes")} />
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/note-create/index.ts">
+export { default as CreateNotePage } from "./ui/CreateNotePage"
+</file>
+
+<file path="src/pages/note-edit/ui/EditNotePage.tsx">
+import { useNavigate, useParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
+import {
+  fetchNote,
+  NoteForm,
+  type Note,
+  type NoteFormData,
+} from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
+import { Spinner } from "@/shared/ui"
+import { useUpdateNote } from "@/features/edit-note"
+
+export default function EditNotePage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const updateMutation = useUpdateNote()
+
+  const { isLoading, error, data } = useQuery<Note | null>({
+    queryKey: ["note", id],
+    queryFn: ({ signal }) => fetchNote({ signal, id: id! }),
+    staleTime: 1000 * 60 * 5,
+    enabled: !!id,
+  })
+
+  const note = data && data.authorId === user!.id ? data : null
+
+  if (isLoading) {
+    return <Spinner />
+  }
+
+  if (error) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400">
+        Ошибка: {error.message}
+      </p>
+    )
+  }
+
+  if (!note) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400">Заметка не найдена</p>
+    )
+  }
+
+  const handleSubmit = (formData: NoteFormData) => {
+    updateMutation.mutate({
+      id: id!,
+      note: {
+        ...formData,
+        authorId: note.authorId,
+        createdAt: note.createdAt,
+      },
+    })
+    navigate(`/notes/${id}`)
+  }
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-6">Редактировать заметку</h1>
+      <NoteForm
+        onSubmit={handleSubmit}
+        onCancel={() => navigate("/notes")}
+        editingNote={note}
+      />
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/note-edit/index.ts">
+export { default as EditNotePage } from "./ui/EditNotePage"
+</file>
+
+<file path="src/pages/note-view/ui/NoteViewPage.tsx">
+import { Link, useNavigate, useParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
+import { fetchNote, type Note } from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
+import { DeleteNoteButton } from "@/features/delete-note"
+import { Spinner } from "@/shared/ui"
+
+export default function NoteViewPage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+
+  const { isLoading, error, data } = useQuery<Note | null>({
+    queryKey: ["note", id],
+    queryFn: ({ signal }) => fetchNote({ signal, id: id! }),
+    staleTime: 1000 * 60 * 5,
+    enabled: !!id,
+  })
+
+  const note = data && data.authorId === user!.id ? data : null
+
+  if (isLoading) {
+    return <Spinner />
+  }
+
+  if (error) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400">
+        Ошибка: {error.message}
+      </p>
+    )
+  }
+
+  if (!note) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400">Заметка не найдена</p>
+    )
+  }
+
+  return (
+    <div>
+      <Link
+        to="/notes"
+        className="text-sm text-violet-600 dark:text-violet-400"
+      >
+        ← Назад к заметкам
+      </Link>
+
+      <div className="bg-white dark:bg-gray-800 border rounded-lg p-6 mt-4">
+        <h1 className="text-2xl font-bold">{note.title}</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {note.createdAt.toLocaleDateString()}
+        </p>
+
+        <p className="mt-4 whitespace-pre-wrap">{note.content}</p>
+
+        <p className="text-sm text-violet-600 dark:text-violet-400 mt-4">
+          {note.tags.join(", ")}
+        </p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {note.hidden ? "Hidden" : "Visible"}
+        </p>
+
+        <div className="flex gap-4 text-sm mt-4">
+          <Link
+            to={`/notes/${note.id}/edit`}
+            className="text-violet-600 dark:text-violet-400"
+          >
+            Редактировать
+          </Link>
+          <DeleteNoteButton note={note} onDeleted={() => navigate("/notes")} />
+        </div>
+      </div>
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/note-view/index.ts">
+export { default as NoteViewPage } from "./ui/NoteViewPage"
+</file>
+
+<file path="src/pages/notes/index.ts">
+export { default as NotesPage } from "./ui/NotesPage"
+</file>
+
+<file path="src/pages/register/ui/RegisterPage.tsx">
+import { Link, Navigate, useNavigate } from "react-router"
+import { useAuthStore } from "@/entities/user"
+import { RegisterForm } from "@/features/auth"
+
+export default function RegisterPage() {
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+
+  if (user) {
+    return <Navigate to="/notes" />
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="w-full max-w-md bg-white dark:bg-gray-800 border rounded-lg p-8">
+        <h1 className="text-2xl font-bold">Регистрация</h1>
+        <p className="text-gray-500 dark:text-gray-400 mb-6">
+          Создайте свой аккаунт
+        </p>
+
+        <RegisterForm onRegistered={() => navigate("/notes")} />
+
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-4 text-center">
+          Уже есть аккаунт?{" "}
+          <Link to="/login" className="text-violet-600 dark:text-violet-400">
+            Войти
+          </Link>
+        </p>
+      </div>
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/register/index.ts">
+export { default as RegisterPage } from "./ui/RegisterPage"
+</file>
+
+<file path="src/shared/api/base.test.ts">
+import { afterEach, describe, expect, test, vi } from "vitest"
+import { get, send } from "./base"
+
+const stubFetch = (response: object) => {
+  const fetchMock = vi.fn().mockResolvedValue(response)
+  vi.stubGlobal("fetch", fetchMock)
+  return fetchMock
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe("get", () => {
+  test("returns parsed body", async () => {
+    stubFetch({ ok: true, json: async () => [1, 2] })
+
+    await expect(get("/notes")).resolves.toEqual([1, 2])
+  })
+
+  test("throws on error status", async () => {
+    stubFetch({ ok: false, status: 500 })
+
+    await expect(get("/notes")).rejects.toThrow("500")
+  })
+})
+
+describe("send", () => {
+  test("sends method and JSON body", async () => {
+    const fetchMock = stubFetch({ ok: true, json: async () => ({}) })
+
+    await send("POST", "/notes", { title: "A" })
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:3000/notes",
+      expect.objectContaining({ method: "POST", body: '{"title":"A"}' }),
+    )
+  })
+
+  test("throws on error status", async () => {
+    stubFetch({ ok: false, status: 404 })
+
+    await expect(send("DELETE", "/notes/1")).rejects.toThrow("404")
+  })
+})
+</file>
+
+<file path="src/shared/api/index.ts">
+export { API_URL, get, send } from "./base"
+</file>
+
+<file path="src/shared/lib/toast.state.test.ts">
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { useToastStore } from "./toast.state"
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => vi.useRealTimers())
+
+test("shows toast and removes it after 3 seconds", () => {
+  useToastStore.getState().showToast("Привет")
+  expect(useToastStore.getState().toasts).toHaveLength(1)
+
+  vi.advanceTimersByTime(3000)
+  expect(useToastStore.getState().toasts).toHaveLength(0)
+})
+</file>
+
+<file path="src/shared/lib/toast.state.ts">
+import { create } from "zustand"
+
+interface Toast {
+  id: number
+  message: string
+}
+
+interface ToastState {
+  toasts: Toast[]
+  showToast: (message: string) => void
+  removeToast: (id: number) => void
+}
+
+export const useToastStore = create<ToastState>()((set, get) => ({
+  toasts: [],
+  showToast: (message) => {
+    const id = Date.now() + Math.random()
+    set((state) => ({ toasts: [...state.toasts, { id, message }] }))
+    setTimeout(() => get().removeToast(id), 3000)
+  },
+  removeToast: (id) =>
+    set((state) => ({
+      toasts: state.toasts.filter((toast) => toast.id !== id),
+    })),
+}))
+</file>
+
+<file path="src/shared/lib/use-debounced.test.ts">
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { act, renderHook } from "@testing-library/react"
+import useDebounced from "./use-debounced"
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => vi.useRealTimers())
+
+test("updates value only after delay", () => {
+  const { result, rerender } = renderHook(
+    ({ value }) => useDebounced(value, 500),
+    { initialProps: { value: "a" } },
+  )
+
+  rerender({ value: "b" })
+  act(() => vi.advanceTimersByTime(499))
+  expect(result.current).toBe("a")
+
+  act(() => vi.advanceTimersByTime(1))
+  expect(result.current).toBe("b")
+})
+</file>
+
+<file path="src/shared/lib/use-debounced.ts">
+import { useEffect, useState } from "react"
+
+export default function useDebounced<T>(value: T, delayMs: number = 500) {
+  const [debouncedValue, setDebouncedValue] = useState(value)
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedValue(value), delayMs)
+    return () => clearTimeout(id)
+  }, [value, delayMs])
+
+  return debouncedValue
+}
+</file>
+
+<file path="src/shared/ui/index.ts">
+export { default as Toaster } from "./Toaster"
+export { default as Spinner } from "./Spinner"
+</file>
+
+<file path="src/shared/ui/Spinner.tsx">
+export default function Spinner() {
+  return (
+    <div className="flex justify-center mt-10">
+      <div className="size-10 animate-spin rounded-full border-4 border-gray-200 border-t-violet-600" />
+    </div>
+  )
+}
+</file>
+
+<file path="src/shared/ui/Toaster.tsx">
+import { useToastStore } from "../lib"
+
+export default function Toaster() {
+  const toasts = useToastStore((s) => s.toasts)
+
+  return (
+    <div className="fixed top-16 right-4 z-50 flex flex-col gap-2">
+      {toasts.map((toast) => (
+        <div
+          key={toast.id}
+          className="max-w-xs rounded-lg bg-gray-900 px-4 py-3 text-sm text-white shadow-lg dark:bg-gray-100 dark:text-gray-900"
+        >
+          {toast.message}
+        </div>
+      ))}
+    </div>
+  )
+}
+</file>
+
+<file path="src/test-utils/fakeApi.ts">
+import { vi } from "vitest"
+import type { NoteDTO } from "@/entities/note/model/types"
+import type { User } from "@/entities/user"
+
+export interface FakeDb {
+  users: User[]
+  notes: NoteDTO[]
+}
+
+export const alice: User = {
+  id: "u1",
+  email: "alice@mail.com",
+  password: "password1",
+}
+
+export const bob: User = {
+  id: "u2",
+  email: "bob@mail.com",
+  password: "password2",
+}
+
+export function makeNote(overrides: Partial<NoteDTO> = {}): NoteDTO {
+  return {
+    id: "n1",
+    authorId: alice.id,
+    title: "Note",
+    content: "",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    hidden: false,
+    tags: [],
+    ...overrides,
+  }
+}
+
+export function seedNotes(): NoteDTO[] {
+  return [
+    makeNote({
+      id: "n1",
+      title: "Groceries",
+      content: "milk and eggs",
+      createdAt: "2026-01-01T10:00:00.000Z",
+      tags: ["home"],
+    }),
+    makeNote({
+      id: "n2",
+      title: "Work plan",
+      content: "ship the release",
+      createdAt: "2026-01-02T10:00:00.000Z",
+      tags: ["work", "urgent"],
+    }),
+    makeNote({
+      id: "n3",
+      title: "Secret diary",
+      content: "dear diary",
+      createdAt: "2026-01-03T10:00:00.000Z",
+      hidden: true,
+    }),
+    makeNote({
+      id: "n4",
+      title: "Books",
+      content: "read more",
+      createdAt: "2026-01-04T10:00:00.000Z",
+    }),
+    makeNote({
+      id: "n5",
+      authorId: bob.id,
+      title: "Bob only",
+      createdAt: "2026-01-05T10:00:00.000Z",
+    }),
+  ]
+}
+
+const json = (body: unknown, status = 200) =>
+  ({
+    ok: status < 400,
+    status,
+    json: async () => body,
+  }) as Response
+
+export function installFakeApi(initial?: Partial<FakeDb>) {
+  const db: FakeDb = {
+    users: initial?.users ?? [alice, bob],
+    notes: initial?.notes ?? seedNotes(),
+  }
+  let counter = 0
+  let failing: string | null = null
+
+  const fetchMock = vi.fn(
+    async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const url = new URL(String(input))
+      const method = init.method ?? "GET"
+      const [, resource, id] = url.pathname.split("/")
+      const body = init.body ? JSON.parse(String(init.body)) : undefined
+
+      if (failing && `${method} ${url.pathname}`.startsWith(failing)) {
+        return json({}, 500)
+      }
+
+      if (resource === "users") {
+        if (method === "POST") {
+          const user = { id: `user-${++counter}`, ...body }
+          db.users.push(user)
+          return json(user, 201)
+        }
+        const email = url.searchParams.get("email")
+        return json(db.users.filter((u) => !email || u.email === email))
+      }
+
+      if (resource === "notes") {
+        if (id) {
+          const index = db.notes.findIndex((n) => n.id === id)
+          if (index === -1) return json({}, 404)
+          if (method === "PATCH") {
+            db.notes[index] = { ...db.notes[index], ...body }
+          }
+          if (method === "DELETE") {
+            return json(db.notes.splice(index, 1)[0])
+          }
+          return json(db.notes[index])
+        }
+
+        if (method === "POST") {
+          const note = { id: `note-${++counter}`, ...body }
+          db.notes.push(note)
+          return json(note, 201)
+        }
+        return json(listNotes(db.notes, url.searchParams))
+      }
+
+      return json({}, 404)
+    },
+  )
+
+  vi.stubGlobal("fetch", fetchMock)
+
+  return {
+    db,
+    fetchMock,
+    failOn: (prefix: string) => {
+      failing = prefix
+    },
+  }
+}
+
+function listNotes(notes: NoteDTO[], params: URLSearchParams) {
+  let result = [...notes]
+
+  const authorId = params.get("authorId")
+  if (authorId) result = result.filter((n) => n.authorId === authorId)
+  if (params.get("hidden") === "false") result = result.filter((n) => !n.hidden)
+
+  const where = params.get("_where")
+  if (where) {
+    const { or } = JSON.parse(where) as {
+      or: Record<string, { contains: string }>[]
+    }
+    result = result.filter((n) =>
+      or.some((cond) =>
+        Object.entries(cond).some(([field, { contains }]) =>
+          String(n[field as keyof NoteDTO])
+            .toLowerCase()
+            .includes(contains.toLowerCase()),
+        ),
+      ),
+    )
+  }
+
+  const sort = params.get("_sort")
+  if (sort) {
+    const desc = sort.startsWith("-")
+    const field = sort.replace("-", "") as "createdAt"
+    result.sort((a, b) => a[field].localeCompare(b[field]) * (desc ? -1 : 1))
+  }
+
+  const page = Number(params.get("_page") ?? 1)
+  const perPage = Number(params.get("_per_page") ?? 10)
+  const pages = Math.max(1, Math.ceil(result.length / perPage))
+  return {
+    data: result.slice((page - 1) * perPage, page * perPage),
+    first: 1,
+    last: pages,
+    prev: page > 1 ? page - 1 : null,
+    next: page < pages ? page + 1 : null,
+    items: result.length,
+    pages,
+  }
+}
+</file>
+
+<file path="src/test-utils/renderApp.tsx">
+import { vi } from "vitest"
+import { render } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import type { User } from "@/entities/user"
+
+interface Options {
+  path?: string
+  user?: User
+}
+
+/**
+ * Mounts the real application at the given url. Modules are re-imported for
+ * every call so the router, query cache and stores always start fresh.
+ */
+export async function renderApp({ path = "/", user }: Options = {}) {
+  vi.resetModules()
+  if (user) {
+    localStorage.setItem("auth", JSON.stringify({ state: { user }, version: 0 }))
+  }
+  window.history.replaceState({}, "", path)
+
+  const { default: App } = await import("@/app")
+  return { events: userEvent.setup(), ...render(<App />) }
+}
+</file>
+
+<file path="src/widgets/header/ui/Header.tsx">
+import { Link } from "react-router"
+import { useAuthStore } from "@/entities/user"
+
+export default function Header() {
+  const user = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
+
+  if (!user) {
+    return null
+  }
+
+  return (
+    <header className="bg-white dark:bg-gray-800 border-b">
+      <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
+        <Link to="/notes" className="text-lg font-bold">
+          Notes
+        </Link>
+        <div className="flex gap-4 text-sm text-violet-600 dark:text-violet-400">
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            Signed as: {user.email}
+          </span>
+          <Link to="/notes">На главную</Link>
+          <button onClick={() => logout()}>Выйти из профиля</button>
+        </div>
+      </div>
+    </header>
+  )
+}
+</file>
+
+<file path="src/widgets/header/index.ts">
+export { default as Header } from "./ui/Header"
+</file>
+
+<file path="src/widgets/note-list/index.ts">
+export { default as NoteList } from "./ui/NoteList"
+</file>
+
+<file path=".npmrc">
+legacy-peer-deps=true
+</file>
+
+<file path="playwright.config.ts">
+import { defineConfig, devices } from "@playwright/test"
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  reporter: "html",
+  use: {
+    baseURL: "http://localhost:5173",
+    trace: "on-first-retry",
+  },
+  webServer: {
+    command: "npm run dev",
+    url: "http://localhost:5173",
+    reuseExistingServer: !process.env.CI,
+  },
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
+})
+</file>
+
+<file path=".github/workflows/tests.yml">
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install
+
+      - run: npm run test:coverage
+
+      - name: Publish coverage badge
+        if: github.event_name == 'push'
+        run: |
+          PCT=$(node -p "require('./coverage/coverage-summary.json').total.statements.pct")
+          COLOR=$(node -p "$PCT >= 80 ? 'brightgreen' : 'red'")
+          mkdir badge && cd badge
+          echo "{\"schemaVersion\":1,\"label\":\"coverage\",\"message\":\"${PCT}%\",\"color\":\"${COLOR}\"}" > coverage.json
+          git init -b badges
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add coverage.json
+          git commit -m "Update coverage badge"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges
+</file>
+
+<file path="src/entities/note/api/buildFetchNotesParams.test.ts">
+import { beforeEach, describe, expect, test } from "vitest"
+import { buildFetchNotesParams } from "./noteAPI"
+import type { User } from "@/entities/user"
+
+describe("buildFetchNotesParams", () => {
+  let user: User = getMockUser()
+
+  beforeEach(() => {
+    user = getMockUser()
+  })
+
+  test("sets _page", () => {
+    const params = buildFetchNotesParams(new URLSearchParams(), 100, user)
+
+    expect(params.get("_page")).toBe("100")
+  })
+
+  test("sets authorId", () => {
+    const params = buildFetchNotesParams(new URLSearchParams(), 100, user)
+
+    expect(params.get("authorId")).toBe("1")
+  })
+
+  test("defaults _sort to -createdAt", () => {
+    const params = buildFetchNotesParams(new URLSearchParams(), 100, user)
+
+    expect(params.get("_per_page")).toBe("2")
+  })
+
+  test("sets _per_page", () => {
+    const query = new URLSearchParams()
+    query.set("per_page", "10")
+
+    const params = buildFetchNotesParams(query, 100, user)
+
+    expect(params.get("_per_page")).toBe("10")
+  })
+
+  test("sets search", () => {
+    const query = new URLSearchParams()
+    query.set("search", "test")
+
+    const params = buildFetchNotesParams(query, 100, user)
+    const where = JSON.parse(params.get("_where") || "{}")
+
+    expect(where).toEqual({
+      or: [{ content: { contains: "test" } }, { title: { contains: "test" } }],
+    })
+  })
+
+  const build = (query: string) =>
+    buildFetchNotesParams(new URLSearchParams(query), 1, user)
+
+  test("sorts newest first by default", () => {
+    expect(build("").get("_sort")).toBe("-createdAt")
+  })
+
+  test("takes _sort from filters", () => {
+    expect(build("_sort=createdAt").get("_sort")).toBe("createdAt")
+  })
+
+  test("excludes hidden notes when show_hidden is false", () => {
+    expect(build("show_hidden=false").get("hidden")).toBe("false")
+  })
+
+  test("does not filter by hidden by default", () => {
+    expect(build("").has("hidden")).toBe(false)
+  })
+
+  test("does not set _where without search", () => {
+    expect(build("").has("_where")).toBe(false)
+  })
+})
+
+function getMockUser(): User {
+  return {
+    id: "1",
+    email: "test@test.com",
+    password: "test",
+  }
+}
+</file>
+
+<file path="src/entities/note/model/types.ts">
+export interface Note {
+  id: string
+  authorId: string
+  title: string
+  content: string
+  createdAt: Date
+  hidden: boolean
+  tags: string[]
+}
+
+export interface NoteDTO {
+  id: string
+  authorId: string
+  title: string
+  content: string
+  createdAt: string
+  hidden: boolean
+  tags: string[]
+}
+
+export type NoteFilters = URLSearchParams
+</file>
+
+<file path="src/entities/user/api/userAPI.ts">
+import { get, send } from "@/shared/api"
+import type { User } from "../model/types"
+
+export const login = async ({
+  email,
+  password,
+}: {
+  email: string
+  password: string
+}) => {
+  const params = new URLSearchParams({ email })
+  const users = await get<User[]>(`/users?${params.toString()}`)
+  const user = users.find((u) => u.password === password)
+  if (!user) throw new Error("Неверный email или пароль")
+  return user
+}
+
+export const emailExists = async (email: string) => {
+  const params = new URLSearchParams({ email })
+  const users = await get<User[]>(`/users?${params.toString()}`)
+  return users.length > 0
+}
+
+export const registerUser = ({
+  email,
+  password,
+}: {
+  email: string
+  password: string
+}) => send<User>("POST", "/users", { email, password })
+</file>
+
+<file path="src/features/delete-note/ui/DeleteNoteButton.tsx">
+import type { Note } from "@/entities/note"
+import { useDeleteNote } from "../model/useDeleteNote"
+
+interface Props {
+  note: Note
+  onDeleted?: () => void
+}
+
+export default function DeleteNoteButton({ note, onDeleted }: Props) {
+  const deleteMutation = useDeleteNote()
+
+  function handleClick() {
+    const isConfirmed = window.confirm(
+      "Вы уверены, что хотите удалить заметку?",
+    )
+    if (!isConfirmed) return
+
+    deleteMutation.mutate(note.id)
+    onDeleted?.()
+  }
+
+  return (
+    <button className="text-red-500" onClick={handleClick}>
+      Удалить
+    </button>
+  )
+}
+</file>
+
+<file path="src/shared/api/base.ts">
+export const API_URL = import.meta.env.VITE_API_URL
+
+export async function get<T>(
+  url: string,
+  { signal }: { signal?: AbortSignal } = {},
+) {
+  const response = await fetch(API_URL + url, { signal })
+  if (response.ok === false)
+    throw new Error(`Ошибка запроса: ${response.status}`)
+  return response.json() as Promise<T>
+}
+
+export async function send<T = unknown>(
+  method: "POST" | "PATCH" | "DELETE",
+  url: string,
+  body?: unknown,
+) {
+  const response = await fetch(API_URL + url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (!response.ok) throw new Error(`Ошибка запроса: ${response.status}`)
+  return response.json() as Promise<T>
+}
+</file>
+
+<file path="src/entities/note/api/noteAPI.ts">
+import type { User } from "@/entities/user"
+import type { Note, NoteDTO } from "../model/types"
+import { mapNoteFromDTO } from "../lib/mapNoteFromDTO"
+import { API_URL, get, send } from "@/shared/api"
+
+interface NotesResponsePaginated {
+  data: NoteDTO[]
+  first: number
+  last: number
+  next: number | null
+  prev: number | null
+  items: number
+  pages: number
+}
+
+export type NotesPage = Awaited<ReturnType<typeof fetchNotes>>
+
+export const fetchNotes = async ({
+  signal,
+  filters,
+  page,
+  user,
+}: {
+  filters: URLSearchParams
+  signal: AbortSignal
+  user: User
+  page: number
+}) => {
+  const params = buildFetchNotesParams(filters, page, user)
+  const query = params.toString() ? `?${params.toString()}` : ""
+
+  const body = await get<NotesResponsePaginated>(`/notes${query}`, { signal })
+  return {
+    ...body,
+    data: body.data.map(mapNoteFromDTO),
+  }
+}
+
+export function buildFetchNotesParams(
+  filters: URLSearchParams,
+  page: number,
+  user: User,
+) {
+  const params = new URLSearchParams()
+  params.set("_page", page.toString())
+  params.set("_per_page", filters.get("per_page") || "2")
+  params.set("authorId", user.id)
+  params.set("_sort", filters.get("_sort") || "-createdAt")
+  if (filters.get("show_hidden") === "false") {
+    params.set("hidden", "false")
+  }
+
+  const search = filters.get("search")
+  if (search) {
+    const where = {
+      or: [{ content: { contains: search } }, { title: { contains: search } }],
+    }
+    params.set("_where", JSON.stringify(where))
+  }
+  return params
+}
+export const fetchNote = async ({
+  signal,
+  id,
+}: {
+  id: string
+  signal: AbortSignal
+}) => {
+  const response = await fetch(`${API_URL}/notes/${id}`, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error("Не удалось загрузить заметку")
+  return mapNoteFromDTO((await response.json()) as NoteDTO)
+}
+
+export const fetchTags = async ({
+  signal,
+  authorId,
+}: {
+  signal: AbortSignal
+  authorId: string
+}) => {
+  const data = await get<NoteDTO[]>(`/notes?authorId=${authorId}`, { signal })
+  return [...new Set(data.flatMap((note) => note.tags))]
+}
+
+export const createNote = (note: Omit<Note, "id">) =>
+  send("POST", "/notes", note)
+
+export const updateNote = ({
+  id,
+  note,
+}: {
+  id: string
+  note: Omit<Note, "id">
+}) => send("PATCH", `/notes/${id}`, note)
+
+export const deleteNote = (id: string) => send("DELETE", `/notes/${id}`)
+</file>
+
+<file path="src/features/note-filter/ui/NoteFilterForm.tsx">
+import type { ChangeEvent } from "react"
+import Search from "./Search"
+
+interface Props {
+  filters: URLSearchParams
+  setFilters: (fn: (prev: URLSearchParams) => URLSearchParams) => void
+}
+
+export default function NoteFilterForm({ filters, setFilters }: Props) {
+  const handleSearchChange = (value: string) => {
+    setFilters((prev) => {
+      if (value.trim() === "") {
+        prev.delete("search")
+      } else {
+        prev.set("search", value.trim())
+      }
+      return prev
+    })
+  }
+
+  const handleShowHiddenChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setFilters((prev) => {
+      if (e.target.checked) {
+        prev.delete("show_hidden")
+      } else {
+        prev.set("show_hidden", "false")
+      }
+      return prev
+    })
+  }
+
+  const handlePerPageChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setFilters((prev) => {
+      prev.set("per_page", e.target.value)
+      return prev
+    })
+  }
+
+  const handleSortChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setFilters((prev) => {
+      prev.set("_sort", e.target.value)
+      return prev
+    })
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Search
+        placeholder="Search"
+        value={filters.get("search") || ""}
+        onChange={handleSearchChange}
+      />
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={filters.get("show_hidden") !== "false"}
+          onChange={handleShowHiddenChange}
+        />
+        Show Hidden
+      </label>
+      <label className="flex items-center gap-2">
+        Per Page:
+        <select
+          className="border rounded-lg p-2 bg-white dark:bg-gray-800"
+          value={filters.get("per_page") || "2"}
+          onChange={handlePerPageChange}
+        >
+          <option value="2">2</option>
+          <option value="10">10</option>
+          <option value="500">500</option>
+        </select>
+      </label>
+      <select
+        aria-label="Sort"
+        className="border rounded-lg p-2 bg-white dark:bg-gray-800"
+        value={filters.get("_sort") || "-createdAt"}
+        onChange={handleSortChange}
+      >
+        <option value="-createdAt">Newest</option>
+        <option value="createdAt">Oldest</option>
+      </select>
+    </div>
+  )
+}
+</file>
+
+<file path="src/pages/notes/ui/NotesPage.tsx">
+import { Link, useSearchParams } from "react-router"
+import { NoteFilterForm } from "@/features/note-filter"
+import { NoteList } from "@/widgets/note-list"
+
+export default function NotesPage() {
+  const [filters, setFilters] = useSearchParams()
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">
+          <Link to="/notes">Мои заметки</Link>
+        </h1>
+
+        <Link
+          to="/notes/new"
+          className="bg-violet-600 text-white rounded-lg px-4 py-2 text-sm hover:bg-violet-700"
+        >
+          Создать заметку
+        </Link>
+      </div>
+
+      <NoteFilterForm filters={filters} setFilters={setFilters} />
+
+      <NoteList filters={filters} />
+    </div>
+  )
+}
+</file>
+
+<file path="src/shared/lib/index.ts">
+export { useToastStore } from "./toast.state"
+export { default as useDebounced } from "./use-debounced"
+</file>
+
+<file path="src/widgets/note-list/ui/NoteList.tsx">
+import { Link } from "react-router"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { NoteCard, fetchNotes, type NoteFilters } from "@/entities/note"
+import { useAuthStore } from "@/entities/user"
+import { FavoriteButton } from "@/features/favorite-note"
+import { DeleteNoteButton } from "@/features/delete-note"
+import { Spinner } from "@/shared/ui"
+
+interface Props {
+  filters: NoteFilters
+}
+
+export default function NoteList({ filters }: Props) {
+  const user = useAuthStore((s) => s.user)
+
+  const {
+    isLoading,
+    error,
+    data: notes,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["notes", user!.id, filters.toString()],
+    queryFn: ({ signal, pageParam }) =>
+      fetchNotes({ signal, filters, user: user!, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next,
+  })
+
+  if (isLoading) {
+    return <Spinner />
+  }
+
+  if (error) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400 mt-10">
+        Ошибка: {error.message}
+      </p>
+    )
+  }
+
+  return (
+    <>
+      {notes!.pages.some((page) => page.data.length > 0) ? (
+        <div className="space-y-4 mt-6">
+          {notes!.pages.flatMap((page) =>
+            page.data.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                headerButton={<FavoriteButton note={note} />}
+                footerButtons={
+                  <>
+                    <Link
+                      to={`/notes/${note.id}/edit`}
+                      className="text-violet-600 dark:text-violet-400"
+                    >
+                      Редактировать
+                    </Link>
+                    <DeleteNoteButton note={note} />
+                  </>
+                }
+              />
+            )),
+          )}
+        </div>
+      ) : (
+        <p className="text-center text-gray-500 dark:text-gray-400 mt-10">
+          Заметок не найдено
+        </p>
+      )}
+
+      {hasNextPage && (
+        <div className="flex justify-center mt-6">
+          <button
+            className="bg-violet-600 text-white rounded-lg px-4 py-2 text-sm hover:bg-violet-700 disabled:opacity-50"
+            disabled={isFetchingNextPage}
+            onClick={() => fetchNextPage()}
+          >
+            {isFetchingNextPage ? "Загрузка..." : "Показать ещё"}
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+</file>
+
+<file path="src/setup-test.ts">
+import "@testing-library/jest-dom/vitest"
+import { afterEach, beforeEach } from "vitest"
+import { cleanup } from "@testing-library/react"
+
+class MemoryStorage implements Storage {
+  private store = new Map<string, string>()
+
+  get length() {
+    return this.store.size
+  }
+  clear() {
+    this.store.clear()
+  }
+  getItem(key: string) {
+    return this.store.has(key) ? this.store.get(key)! : null
+  }
+  key(index: number) {
+    return Array.from(this.store.keys())[index] ?? null
+  }
+  removeItem(key: string) {
+    this.store.delete(key)
+  }
+  setItem(key: string, value: string) {
+    this.store.set(key, String(value))
+  }
+}
+
+Object.defineProperty(globalThis, "localStorage", {
+  value: new MemoryStorage(),
+  configurable: true,
+  writable: true,
+})
+
+beforeEach(() => localStorage.clear())
+afterEach(() => cleanup())
+</file>
+
+<file path=".gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Test output
+coverage
+playwright-report
+test-results
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Sensitive files
+db.json
+.env
+package-lock.json
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>notestsx</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="tsconfig.node.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+</file>
+
+<file path="src/entities/note/index.ts">
+export type { Note, NoteDTO, NoteFilters } from "./model/types"
+export { mapNoteFromDTO } from "./lib/mapNoteFromDTO"
+
+export {
+  fetchNotes,
+  buildFetchNotesParams,
+  fetchNote,
+  fetchTags,
+  createNote,
+  updateNote,
+  deleteNote,
+  type NotesPage,
+} from "./api/noteAPI"
+
+export {
+  savePreviousNotes,
+  restorePreviousNotes,
+  changeNotes,
+  findTitle,
+  refreshNotes,
+  type NotesCache,
+} from "./model/queries"
+export { default as NoteCard } from "./ui/NoteCard"
+export { default as NoteForm } from "./ui/NoteForm"
+export type { NoteFormData } from "./ui/NoteForm"
+</file>
+
+<file path="eslint.config.js">
+import js from "@eslint/js"
+import globals from "globals"
+import reactHooks from "eslint-plugin-react-hooks"
+import reactRefresh from "eslint-plugin-react-refresh"
+import tseslint from "typescript-eslint"
+import { defineConfig, globalIgnores } from "eslint/config"
+import pluginQuerry from " @tanstack/eslint-plugin-query"
+
+export default defineConfig([
+  globalIgnores(["dist"]),
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+      pluginQuerry.configs["flat/recommended"],
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+])
+</file>
+
+<file path="tsconfig.app.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+</file>
+
+<file path="tsconfig.json">
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+</file>
+
+<file path="src/main.tsx">
+import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import App from "@/app"
+import "@/app/styles/main.css"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+</file>
+
+<file path="README.md">
+![Tests](https://github.com/DmitrySiniak/notestsx-app/actions/workflows/tests.yml/badge.svg)
+![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDmitrySiniak%2Fnotestsx-app%2Fbadges%2Fcoverage.json)
+
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(["dist"]),
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
+
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from "eslint-plugin-react-x"
+import reactDom from "eslint-plugin-react-dom"
+
+export default defineConfig([
+  globalIgnores(["dist"]),
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs["recommended-typescript"],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
+</file>
+
+<file path="vite.config.ts">
+import react from "@vitejs/plugin-react"
+import { configDefaults, defineConfig } from "vitest/config"
+import tailwindcss from "@tailwindcss/vite"
+import { fileURLToPath } from "url"
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  test: {
+    environment: "jsdom",
+    exclude: [...configDefaults.exclude, "e2e/**"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test-utils/**",
+        "src/**/index.ts",
+        "src/main.tsx",
+      ],
+
+      reporter: ["text", "html", "lcov", "json-summary"],
+      thresholds: {
+        statements: 80,
+        lines: 80,
+      },
+    },
+    setupFiles: "./src/setup-test.ts",
+    env: { VITE_API_URL: "http://localhost:3000" },
+  },
+})
+</file>
+
+<file path="package.json">
+{
+  "name": "notestsx",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "db": "json-server --watch db.json --port 3000",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.105.0",
+    "@tanstack/react-query-devtools": "^5.108.2",
+    "json-server": "^1.0.0-beta.15",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-hook-form": "^7.89.0",
+    "react-router": "^8.5.0",
+    "tailwindcss": "^4.3.3",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@tanstack/eslint-plugin-query": "^5.105.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^10.10.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.6",
+    "globals": "^17.12.0",
+    "jsdom": "^29.1.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.69.0",
+    "vite": "^8.3.0",
+    "vitest": "^4.1.12"
+  }
+}
+</file>
+
+</files>

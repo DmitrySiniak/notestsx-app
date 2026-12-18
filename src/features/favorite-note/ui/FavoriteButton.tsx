@@ -8,9 +8,7 @@ interface Props {
 
 export default function FavoriteButton({ note }: Props) {
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
-  const isFavorite = useFavoritesStore((state) =>
-    state.noteIds.includes(note.id),
-  )
+  const isFavorite = false
   const showToast = useToastStore((s) => s.showToast)
 
   return (

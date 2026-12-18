@@ -77,7 +77,6 @@ const json = (body: unknown, status = 200) =>
     json: async () => body,
   }) as Response
 
-/** In-memory stand-in for json-server, installed as the global fetch. */
 export function installFakeApi(initial?: Partial<FakeDb>) {
   const db: FakeDb = {
     users: initial?.users ?? [alice, bob],
@@ -137,7 +136,6 @@ export function installFakeApi(initial?: Partial<FakeDb>) {
   return {
     db,
     fetchMock,
-    /** Make every request whose "METHOD /path" starts with `prefix` fail. */
     failOn: (prefix: string) => {
       failing = prefix
     },
