@@ -23,6 +23,12 @@ export default defineConfig({
         "src/**/index.ts",
         "src/main.tsx",
       ],
+
+      reporter: ["text", "html", "lcov"],
+      thresholds: {
+        statements: 80,
+        lines: 80,
+      },
     },
     setupFiles: "./src/setup-test.ts",
     env: { VITE_API_URL: "http://localhost:3000" },
